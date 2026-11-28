@@ -1,5 +1,5 @@
-# AI Use Levels trailer gate (plan row 1.90a): fails a pull request whose own commits carry a Claude
-# Co-Authored-By without a well formed AI-Use line and its AI-Use-Standing pointer.
+# AI Use Levels trailer gate (plan row 1.90a), in exempt mode for this repository: it fails a pull request
+# whose own commits carry any AI-Use line or AI-Use-Standing pointer. The author confirms each tag in the pull request body.
 # The gate is gorfednet/.github's shared ai-use-trailers.yml; its rules are in
 # scripts/gates/check-ai-use-trailers.mjs there. Commits before 2026-11-22 are skipped.
 # Exempt mode: the delegation excludes this repository (the author confirms each tag in the pull request), so no commit may carry an AI-Use line.
