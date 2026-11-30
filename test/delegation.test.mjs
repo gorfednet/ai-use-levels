@@ -120,7 +120,7 @@ test('the heuristics page-tag delegation is scoped to heuristics and carries the
   assert.ok(quote.startsWith('Delegation, 30 November 2026.'), 'the quote carries the date');
   assert.ok(quote.includes("I'm accountable"), 'the quote names the accountable person');
   assert.ok(quote.includes('heuristics.4thcltr.com'), 'the quote names what it covers');
-  assert.ok(!/18 November/.test(section.replace(/words of 18 and 30 November 2026/, '')), 'the section carries 1 date');
+  assert.ok(!/18 November/.test(section), 'the section carries 1 date');
   assert.ok(section.includes('<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">'), 'the pointer date is the statement date');
 });
 
