@@ -29,12 +29,12 @@ A commit made under the delegation before 1.3 has no pointer. Those commits stay
 
 ## Page tags on heuristics.4thcltr.com
 
-"Just publish them and change tag accordingly based on rules - for heuristics." Michael Duncan McArthur, 18 November 2026, and again on 30 November 2026. The quote is his wording. Everything else in this section describes the delegation.
+Delegation, 30 November 2026: "Just publish them and change tag accordingly based on rules - for heuristics." Michael Duncan McArthur, first said on 18 November 2026 and repeated on 30 November 2026. The quote is his wording. Everything else in this section describes the delegation, which starts on 30 November 2026. A heuristics page tag before that date has no delegation to cite.
 
 - It covers the AI Use tag on pages of heuristics.4thcltr.com, under the spec version that site pins (1.3).
 - It covers no other site and no other repository, and it adds nothing to the commit trailer delegation above.
 - An agent that writes or edits a heuristics page sets the page's tag in the same pull request. It rates the change by the tests in SPEC.md sections 3 to 5, and the rules above apply: `unread` unless it saw the author read the result, the larger Hand and the higher Level when unsure.
-- The page carries the pointer beside its tag, with the date of this section:
+- The page carries the pointer beside its tag, with the date this delegation starts:
 
 ```
 <meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">

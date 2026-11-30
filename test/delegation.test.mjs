@@ -99,9 +99,22 @@ test('docs/for-agents.md no longer leaves Hand and unread to the person under a 
   assert.ok(forAgents.includes('Under a delegation you always write it'), 'the pointer');
 });
 
+const heuristicsSection = (text) => text.slice(text.indexOf('## Page tags on heuristics.4thcltr.com'), text.indexOf('## Corrections'));
+// The scope holds only if this section names no other site or repository.
+const widensScope = (section) => /papers\.4thcltr\.com|ai-use-levels repository|gorfednet\.github|bindercurve/i.test(section);
+
 test('the heuristics page-tag delegation is scoped to heuristics and carries the HTML pointer', () => {
-  assert.ok(delegation.includes('## Page tags on heuristics.4thcltr.com'), 'docs/delegation.md has the section');
-  assert.ok(delegation.includes('It covers no other site and no other repository'), 'the scope is heuristics only');
-  assert.ok(delegation.includes('<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">'), 'the page pointer is shown');
-  assert.ok(!/papers\.4thcltr\.com[^\n]*(is covered|are covered)/.test(delegation), 'papers stays outside the delegation');
+  const section = heuristicsSection(delegation);
+  assert.ok(section.startsWith('## Page tags on heuristics.4thcltr.com'), 'docs/delegation.md has the section');
+  assert.ok(section.includes('It covers no other site and no other repository'), 'the scope is heuristics only');
+  assert.ok(!widensScope(section), 'the section names no other site or repository');
+  assert.ok(section.includes('Delegation, 30 November 2026:'), 'the statement carries its date');
+  assert.ok(section.includes('<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">'), 'the pointer date is the statement date');
+});
+
+test('the scope guard fails on a section that widens the delegation (near-miss)', () => {
+  const section = heuristicsSection(delegation);
+  for (const extra of ['It also covers papers.4thcltr.com.', 'It covers heuristics and the ai-use-levels repository.']) {
+    assert.ok(widensScope(`${section}\n${extra}`), `caught: ${extra}`);
+  }
 });
