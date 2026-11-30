@@ -106,7 +106,7 @@ const widensScope = (section) => {
   const rest = section.replace(/https:\/\/github\.com\/gorfednet\/ai-use-levels\/blob\/main\/docs\/delegation\.md/g, '');
   const hosts = rest.match(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|app|dev|ca)\b/gi) ?? [];
   return hosts.some((h) => h.toLowerCase() !== 'heuristics.4thcltr.com')
-    || /\b(?:every|all|any|other) (?:gorfednet )?(?:sites?|repositor(?:y|ies)|pages|projects)\b/i.test(rest.replace('It covers no other site and no other repository', ''))
+    || /\b(?:every|all|any|other) (?:gorfednet )?(?:sites?|repositor(?:y|ies)|pages?|projects?)\b/i.test(rest.replace('It covers no other site and no other repository', ''))
     || /this repository|ai-use-levels repository|gorfednet repositories|\bgorfednet\.github\b/i.test(rest);
 };
 
@@ -117,7 +117,8 @@ test('the heuristics page-tag delegation is scoped to heuristics and carries the
   assert.ok(!widensScope(section), 'the section names no other site or repository');
   // SPEC.md section 3: the statement names a date, the accountable person and what it covers.
   const quote = section.match(/\n"(Delegation, [^"]+)"\n/)?.[1] ?? '';
-  assert.ok(quote.startsWith('Delegation, 30 November 2026.'), 'the quote carries the date');
+  assert.equal(quote, "Delegation, 30 November 2026. I'm accountable for the `AI-Use` tags on the pages of heuristics.4thcltr.com. The agents that write or edit those pages set the tags under the AI Use Levels specification.", 'the quote is the owner\'s 2 sentences, exactly');
+  assert.ok(!/draft/i.test(section), 'the section is no longer marked as a draft');
   assert.ok(quote.includes("I'm accountable"), 'the quote names the accountable person');
   assert.ok(quote.includes('heuristics.4thcltr.com'), 'the quote names what it covers');
   assert.ok(!/18 November/.test(section), 'the section carries 1 date');
@@ -126,7 +127,7 @@ test('the heuristics page-tag delegation is scoped to heuristics and carries the
 
 test('the scope guard fails on a section that widens the delegation (near-miss)', () => {
   const section = heuristicsSection(delegation);
-  for (const extra of ['It also covers papers.4thcltr.com.', 'It covers heuristics and the ai-use-levels repository.', 'It also covers 4thcltr.com.', 'It covers every gorfednet site.', 'It also covers this repository.', 'It covers all repositories.']) {
+  for (const extra of ['It also covers papers.4thcltr.com.', 'It covers heuristics and the ai-use-levels repository.', 'It also covers 4thcltr.com.', 'It covers every gorfednet site.', 'It also covers this repository.', 'It covers all repositories.', 'It covers every page Michael publishes.', 'It covers any project.']) {
     assert.ok(widensScope(`${section}\n${extra}`), `caught: ${extra}`);
   }
 });

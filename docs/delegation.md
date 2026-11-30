@@ -29,13 +29,13 @@ A commit made under the delegation before 1.3 has no pointer. Those commits stay
 
 ## Page tags on heuristics.4thcltr.com
 
-"Delegation, 30 November 2026. I'm accountable for the `AI-Use` tags on the pages of heuristics.4thcltr.com. The agents that write or edit those pages set the tags under the AI Use Levels specification. Just publish them and change the tag accordingly based on the rules. I don't confirm each tag first. I may correct any of them at any time."
+"Delegation, 30 November 2026. I'm accountable for the `AI-Use` tags on the pages of heuristics.4thcltr.com. The agents that write or edit those pages set the tags under the AI Use Levels specification."
 
-Michael Duncan McArthur, 30 November 2026. The wording is a draft built from his words ("just publish them and change tag accordingly based on rules - for heuristics"), and it stands only once he confirms it on this pull request. Everything below it on this page describes the delegation and isn't a quote. The delegation starts on 30 November 2026.
+Michael Duncan McArthur, 30 November 2026. The quote is his wording, typed and confirmed by him on 30 November 2026. Everything below it on this page describes the delegation and isn't a quote. The delegation starts on 30 November 2026.
 
-- It covers the AI Use tag on pages of heuristics.4thcltr.com, under the spec version that site pins (1.3).
-- It covers no other site and no other repository, and it adds nothing to the commit trailer delegation above.
-- An agent that writes or edits a heuristics page sets the page's tag in the same pull request. It rates the change by the tests in SPEC.md sections 3 to 5, and the rules above apply: `unread` unless it saw the author read the result, the larger Hand and the higher Level when unsure.
+- It covers the AI Use tag on pages of heuristics.4thcltr.com.
+- It covers no other site and no other repository, and it changes nothing in the commit trailer delegation above.
+- An agent that writes or edits a heuristics page sets its tag under the AI Use Levels specification, rating the work by the tests in SPEC.md sections 3 to 5. The SPEC.md section 3 rules for a tag written under a delegation apply.
 - The page carries the pointer beside its tag, with the date this delegation starts:
 
 ```
