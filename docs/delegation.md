@@ -12,7 +12,7 @@ Michael Duncan McArthur, 18 November 2026. The quote is his wording, confirmed 1
 
 - Commit trailers in the gorfednet repositories, from 18 November 2026.
 - The author set 2 exceptions the same day, outside the quote: it doesn't cover the ai-use-levels repository or papers.4thcltr.com. There an agent drafts the tag in the pull request, marked as a draft, and the author confirms it.
-- It doesn't cover the tag on a published page. Each site keeps its own rule for those.
+- It doesn't cover the tag on a published page, except on heuristics.4thcltr.com (next section). Every other site keeps its own rule for those.
 
 ## What an agent does under it
 
@@ -27,6 +27,21 @@ AI-Use-Standing: https://github.com/gorfednet/ai-use-levels/blob/main/docs/deleg
 
 A commit made under the delegation before 1.3 has no pointer. Those commits stay as they are.
 
+## Page tags on heuristics.4thcltr.com
+
+"Just publish them and change tag accordingly based on rules - for heuristics." Michael Duncan McArthur, 18 November 2026, and again on 30 November 2026. The quote is his wording. Everything else in this section describes the delegation.
+
+- It covers the AI Use tag on pages of heuristics.4thcltr.com, under the spec version that site pins (1.3).
+- It covers no other site and no other repository, and it adds nothing to the commit trailer delegation above.
+- An agent that writes or edits a heuristics page sets the page's tag in the same pull request. It rates the change by the tests in SPEC.md sections 3 to 5, and the rules above apply: `unread` unless it saw the author read the result, the larger Hand and the higher Level when unsure.
+- The page carries the pointer beside its tag, with the date of this section:
+
+```
+<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">
+```
+
+- The heuristics repository's own rule still decides the tag's fields and the check that a changed page has a restated tag.
+
 ## Corrections
 
-A wrong tag on a pushed commit is corrected by a note on its pull request or by a later commit. Nobody rewrites the commit.
+A wrong tag on a pushed commit is corrected by a note on its pull request or by a later commit. Nobody rewrites the commit. A wrong page tag on heuristics is corrected by a later pull request that restates it.

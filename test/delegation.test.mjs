@@ -98,3 +98,10 @@ test('docs/for-agents.md no longer leaves Hand and unread to the person under a 
   assert.ok(forAgents.includes("If you're unsure between 2 levels, write the higher"), 'Level');
   assert.ok(forAgents.includes('Under a delegation you always write it'), 'the pointer');
 });
+
+test('the heuristics page-tag delegation is scoped to heuristics and carries the HTML pointer', () => {
+  assert.ok(delegation.includes('## Page tags on heuristics.4thcltr.com'), 'docs/delegation.md has the section');
+  assert.ok(delegation.includes('It covers no other site and no other repository'), 'the scope is heuristics only');
+  assert.ok(delegation.includes('<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">'), 'the page pointer is shown');
+  assert.ok(!/papers\.4thcltr\.com[^\n]*(is covered|are covered)/.test(delegation), 'papers stays outside the delegation');
+});
