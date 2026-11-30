@@ -100,21 +100,33 @@ test('docs/for-agents.md no longer leaves Hand and unread to the person under a 
 });
 
 const heuristicsSection = (text) => text.slice(text.indexOf('## Page tags on heuristics.4thcltr.com'), text.indexOf('## Corrections'));
-// The scope holds only if this section names no other site or repository.
-const widensScope = (section) => /papers\.4thcltr\.com|ai-use-levels repository|gorfednet\.github|bindercurve/i.test(section);
+// The scope holds only if this section names no site or repository but heuristics.4thcltr.com and the
+// pointer's own repository, and makes no sweeping claim.
+const widensScope = (section) => {
+  const rest = section.replace(/https:\/\/github\.com\/gorfednet\/ai-use-levels\/blob\/main\/docs\/delegation\.md/g, '');
+  const hosts = rest.match(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|app|dev|ca)\b/gi) ?? [];
+  return hosts.some((h) => h.toLowerCase() !== 'heuristics.4thcltr.com')
+    || /\b(?:every|all|any|other) (?:gorfednet )?(?:sites?|repositor(?:y|ies)|pages|projects)\b/i.test(rest.replace('It covers no other site and no other repository', ''))
+    || /this repository|ai-use-levels repository|gorfednet repositories|\bgorfednet\.github\b/i.test(rest);
+};
 
 test('the heuristics page-tag delegation is scoped to heuristics and carries the HTML pointer', () => {
   const section = heuristicsSection(delegation);
   assert.ok(section.startsWith('## Page tags on heuristics.4thcltr.com'), 'docs/delegation.md has the section');
   assert.ok(section.includes('It covers no other site and no other repository'), 'the scope is heuristics only');
   assert.ok(!widensScope(section), 'the section names no other site or repository');
-  assert.ok(section.includes('Delegation, 30 November 2026:'), 'the statement carries its date');
+  // SPEC.md section 3: the statement names a date, the accountable person and what it covers.
+  const quote = section.match(/\n"(Delegation, [^"]+)"\n/)?.[1] ?? '';
+  assert.ok(quote.startsWith('Delegation, 30 November 2026.'), 'the quote carries the date');
+  assert.ok(quote.includes("I'm accountable"), 'the quote names the accountable person');
+  assert.ok(quote.includes('heuristics.4thcltr.com'), 'the quote names what it covers');
+  assert.ok(!/18 November/.test(section.replace(/words of 18 and 30 November 2026/, '')), 'the section carries 1 date');
   assert.ok(section.includes('<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">'), 'the pointer date is the statement date');
 });
 
 test('the scope guard fails on a section that widens the delegation (near-miss)', () => {
   const section = heuristicsSection(delegation);
-  for (const extra of ['It also covers papers.4thcltr.com.', 'It covers heuristics and the ai-use-levels repository.']) {
+  for (const extra of ['It also covers papers.4thcltr.com.', 'It covers heuristics and the ai-use-levels repository.', 'It also covers 4thcltr.com.', 'It covers every gorfednet site.', 'It also covers this repository.', 'It covers all repositories.']) {
     assert.ok(widensScope(`${section}\n${extra}`), `caught: ${extra}`);
   }
 });
