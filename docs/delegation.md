@@ -12,7 +12,7 @@ Michael Duncan McArthur, 18 November 2026. The quote is his wording, confirmed 1
 
 - Commit trailers in the gorfednet repositories, from 18 November 2026.
 - The author set 2 exceptions the same day, outside the quote: it doesn't cover the ai-use-levels repository or papers.4thcltr.com. There an agent drafts the tag in the pull request, marked as a draft, and the author confirms it.
-- It doesn't cover the tag on a published page. Each site keeps its own rule for those.
+- It doesn't cover the tag on a published page, except on heuristics.4thcltr.com (next section). Every other site keeps its own rule for those.
 
 ## What an agent does under it
 
@@ -27,6 +27,23 @@ AI-Use-Standing: https://github.com/gorfednet/ai-use-levels/blob/main/docs/deleg
 
 A commit made under the delegation before 1.3 has no pointer. Those commits stay as they are.
 
+## Page tags on heuristics.4thcltr.com
+
+"Delegation, 30 November 2026. I'm accountable for the `AI-Use` tags on the pages of heuristics.4thcltr.com. The agents that write or edit those pages set the tags under the AI Use Levels specification."
+
+Michael Duncan McArthur, 30 November 2026. The quote is his wording, typed and confirmed by him on 30 November 2026. Everything below it on this page describes the delegation and isn't a quote. The delegation starts on 30 November 2026.
+
+- It covers the AI Use tag on pages of heuristics.4thcltr.com.
+- It covers no other site and no other repository, and it changes nothing in the commit trailer delegation above.
+- An agent that writes or edits a heuristics page sets its tag under the AI Use Levels specification, rating the work by the tests in SPEC.md sections 3 to 5. The SPEC.md section 3 rules for a tag written under a delegation apply.
+- The page carries the pointer beside its tag, with the date this delegation starts:
+
+```
+<meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">
+```
+
+- The heuristics repository's own rule still decides the tag's fields and the check that a changed page has a restated tag.
+
 ## Corrections
 
-A wrong tag on a pushed commit is corrected by a note on its pull request or by a later commit. Nobody rewrites the commit.
+A wrong tag on a pushed commit is corrected by a note on its pull request or by a later commit. Nobody rewrites the commit. A wrong page tag on heuristics is corrected by a later pull request that restates it.
