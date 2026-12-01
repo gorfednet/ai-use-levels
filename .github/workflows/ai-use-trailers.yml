@@ -1,0 +1,19 @@
+# AI Use Levels trailer gate (plan row 1.90a), exempt mode. The 18 November 2026 delegation excludes this
+# repository, so the gate fails a pull request when any of its own commits carries an AI-Use or
+# AI-Use-Standing line. The author drafts each tag in the pull request body instead.
+# The shared gate is gorfednet/.github's ai-use-trailers.yml; its rules are in
+# scripts/gates/check-ai-use-trailers.mjs there. Commits before 2026-11-22 are skipped.
+name: ai-use-trailers
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  trailers:
+    uses: gorfednet/.github/.github/workflows/ai-use-trailers.yml@main
+    with:
+      exempt: true
