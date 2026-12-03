@@ -14,6 +14,8 @@ jobs:
     # Named to match the check the main branch protection requires ("ci / test").
     name: ci / test
     runs-on: ubuntu-latest
+    # Recent runs on main take 10 to 22 seconds, so 10 minutes is a wide margin.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +26,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm test
+      # Runs the same suite as `npm test`, then fails if fewer tests executed than the
+      # floor (194 in CI at this head on 3 December 2026: 187 on main plus the 7 tests of the floor script; floor about 5 percent under).
+      - run: npm run test:floor
         if: ${{ !cancelled() }}
       - name: AI-Use trailers on the pull request's commits
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
