@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm ci
       # Runs the same suite as `npm test`, then fails if fewer tests executed than the
-      # floor (187 in CI on 3 December 2026, floor about 5 percent under).
+      # floor (194 in CI at this head on 3 December 2026: 187 on main plus the 7 tests of the floor script; floor about 5 percent under).
       - run: npm run test:floor
         if: ${{ !cancelled() }}
       - name: AI-Use trailers on the pull request's commits
