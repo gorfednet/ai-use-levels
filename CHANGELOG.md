@@ -2,6 +2,10 @@
 
 The scheme is versioned. A minor version adds tokens, flags or slots, or settles a rule the scheme left open, and stays backward compatible. A published token never changes meaning. A patch tag fixes wording and does not move the version in `spec.json`.
 
+## 1.3.1 (2026-12-03)
+
+Wording only. Section 8's examples table gains a row: a site footer shows the level's mark, and the full tag sits in the panel the mark opens. It's a patch because it adds no token, flag or slot. `spec.json`, `package.json` and `CITATION.cff` stay at 1.3.0.
+
 ## 1.3 (2026-11-20)
 
 The owner accepted delegated confirmation and the pointer on 20 November 2026 ("Yes, with changes"). The changes are in the text below. No token changed meaning. A tag with 1 tool reads the same under 1.2 and 1.3. A tag with several tools doesn't, because their order meant something else in 1.2 (Tool order, below).
