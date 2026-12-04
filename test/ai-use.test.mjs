@@ -234,6 +234,50 @@ test('the hook fails the commit on a bad token', () => {
   assert.match(result.stderr, /not a token/);
 });
 
+test('the hook leaves cherry-picked and rebased commits alone', () => {
+  const { dir, git } = tempRepo();
+  execFileSync('cp', [hook, path.join(dir, '.git', 'hooks', 'prepare-commit-msg')]);
+  const write = (name) => writeFileSync(path.join(dir, name), name);
+  write('a');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  git('checkout', '-qb', 'topic');
+  write('b');
+  git('add', '.');
+  git('commit', '-qm', 'topic work');
+  git('checkout', '-q', 'main');
+  write('c');
+  git('add', '.');
+  git('commit', '-qm', 'main work');
+  const env = { ...ISOLATED, AI_USE_CLI: cli, AI_USE_LEVEL: 'L1', AI_USE_TOOL: 'ChatGPT' };
+  const sh = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8', env });
+  assert.equal(sh('cherry-pick', 'topic').status, 0);
+  assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/, 'a cherry-pick');
+  git('checkout', '-q', 'topic');
+  assert.equal(sh('rebase', 'main').status, 0);
+  assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/, 'a rebase');
+  write('d');
+  git('add', '.');
+  assert.equal(sh('commit', '-qm', 'own work').status, 0);
+  assert.match(git('log', '-1', '--format=%B'), /AI-Use: L1 \(ChatGPT\)/, 'a plain commit is still tagged');
+  rmSync(dir, { recursive: true });
+});
+
+test('install.sh refuses a clone path it cannot bake in safely', () => {
+  const base = tempDir();
+  const clone = path.join(base, "o'brien & co");
+  execFileSync('mkdir', ['-p', path.join(clone, 'scripts'), path.join(clone, 'hooks')]);
+  writeFileSync(path.join(clone, 'scripts', 'ai-use.mjs'), '');
+  execFileSync('cp', [installer, hook, path.join(clone, 'hooks')]);
+  const { dir } = tempRepo();
+  const result = spawnSync('sh', [path.join(clone, 'hooks', 'install.sh')], { cwd: dir, encoding: 'utf8', env: ISOLATED });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /can't bake/);
+  assert.ok(!existsSync(path.join(dir, '.git', 'hooks', 'prepare-commit-msg')), 'nothing installed');
+  rmSync(base, { recursive: true });
+  rmSync(dir, { recursive: true });
+});
+
 test('install.sh installs the hook, bakes the path, and will not replace a different hook', () => {
   const { dir, git } = tempRepo();
   const run = (...args) => spawnSync('sh', [installer, ...args], { cwd: dir, encoding: 'utf8', env: ISOLATED });

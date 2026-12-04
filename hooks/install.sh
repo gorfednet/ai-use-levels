@@ -13,6 +13,13 @@ dir=$(git rev-parse --git-path hooks) || { echo "install: run this inside a git 
 mkdir -p "$dir"
 target="$dir/prepare-commit-msg"
 
+case "$cli" in
+  *"'"* | *'&'* | *'|'* | *'\'*)
+    echo "install: the path $cli has a quote, &, | or backslash, which the installer can't bake into the hook. Move the clone, or set AI_USE_CLI instead." >&2
+    exit 1
+    ;;
+esac
+
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 sed "s|^baked=''|baked='$cli'|" "$src/prepare-commit-msg" > "$tmp"

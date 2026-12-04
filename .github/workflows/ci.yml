@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm ci
       # Runs the same suite as `npm test`, then fails if fewer tests executed than the
-      # floor (292 executed at this head on 4 December 2026: 272 on main plus the 20 tests of the ai-use command; the floor is 184 plus 78 tag-builder tests plus those 20).
+      # floor (294 executed at this head on 4 December 2026: 272 on main plus the 22 tests of the ai-use command; the floor is 184 plus 78 tag-builder tests plus those 22).
       - run: npm run test:floor
         if: ${{ !cancelled() }}
       - name: AI-Use trailers on the pull request's commits

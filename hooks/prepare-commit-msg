@@ -1,6 +1,7 @@
 #!/bin/sh
 # Adds an AI-Use line to a commit message from the environment. It does nothing when AI_USE_LEVEL
-# is unset, when the message already has a tag, or for a merge or squash message.
+# is unset, when the message already has a tag, for a merge or squash message, and while a
+# cherry-pick, rebase or revert is in progress.
 #   AI_USE_LEVEL (L0..L3)  AI_USE_HAND  AI_USE_DOOR  AI_USE_TOOL  AI_USE_UNREAD (any value but 0)
 # Install with hooks/install.sh. AI_USE_CLI names the ai-use script when it is not on the PATH.
 
@@ -8,6 +9,11 @@
 msg_file=${1:-}
 [ -n "$msg_file" ] || exit 0
 case "${2:-}" in merge | squash) exit 0 ;; esac
+
+# A cherry-pick, rebase or revert replays work the person may not have written. Never tag it.
+for state in CHERRY_PICK_HEAD REVERT_HEAD sequencer rebase-merge rebase-apply; do
+  [ ! -e "$(git rev-parse --git-path "$state" 2>/dev/null)" ] || exit 0
+done
 
 baked=''   # install.sh writes the path of scripts/ai-use.mjs here
 cli=${AI_USE_CLI:-$baked}
