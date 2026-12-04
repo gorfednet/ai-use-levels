@@ -40,6 +40,7 @@ Where 4 words don't fit, a mark can stand for the Level. It's a circle for the w
 - [docs/delegation.md](docs/delegation.md): the author's delegation of the tag confirmation.
 - [CHANGELOG.md](CHANGELOG.md): what each version changed.
 - [docs/for-agents.md](docs/for-agents.md): what an agent may draft, what a person confirms and how a person delegates the confirmation.
+- [docs/agent-snippets.md](docs/agent-snippets.md): text to paste into `CLAUDE.md`, Cursor rules, Copilot instructions or a Claude Code command, so the agent drafts the tag itself.
 
 The canonical page is https://papers.4thcltr.com/ai-use-levels/. It serves each version at its own URL, so a tag can cite a version that never moves.
 
