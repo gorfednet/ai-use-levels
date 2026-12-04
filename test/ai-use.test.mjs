@@ -87,7 +87,47 @@ test('add starts a new paragraph when the message has no trailer block, and keep
     addToMessage('Subject\n\nBody text.\n\n# Please enter the commit message\n# more\n', line),
     'Subject\n\nBody text.\n\nAI-Use: L1 (ChatGPT)\n\n# Please enter the commit message\n# more\n',
   );
-  assert.equal(addToMessage('\n# only comments\n', line), '\n\nAI-Use: L1 (ChatGPT)\n\n# only comments\n');
+});
+
+test('add keeps an empty message empty, so git still aborts the commit', () => {
+  const line = 'AI-Use: L1 (ChatGPT)';
+  for (const empty of ['', '\n', '\n# only comments\n', '\n\n# c\n# ------------------------ >8 ------------------------\ndiff --git a b\n']) {
+    assert.equal(addToMessage(empty, line), empty, JSON.stringify(empty));
+  }
+});
+
+test('add puts the tag above the scissors line, so git keeps it', () => {
+  const line = 'AI-Use: L1 (ChatGPT)';
+  const scissors = '# ------------------------ >8 ------------------------\n# Do not modify or remove the line above.\ndiff --git a/x b/x\n+one\n';
+  assert.equal(
+    addToMessage(`Subject\n\n# Please enter a message\n#\n${scissors}`, line),
+    `Subject\n\nAI-Use: L1 (ChatGPT)\n\n# Please enter a message\n#\n${scissors}`,
+  );
+  assert.equal(addToMessage(`Subject\n${scissors}`, line), `Subject\n\nAI-Use: L1 (ChatGPT)\n\n${scissors}`);
+});
+
+test('the hook keeps its tag through git commit -v with an editor', () => {
+  const { dir, git } = tempRepo();
+  execFileSync('cp', [hook, path.join(dir, '.git', 'hooks', 'prepare-commit-msg')]);
+  writeFileSync(path.join(dir, 'a'), '1');
+  git('add', '.');
+  const result = spawnSync('git', ['commit', '-v', '-e', '-m', 'Subject'], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...ISOLATED, GIT_EDITOR: 'true', AI_USE_CLI: cli, AI_USE_LEVEL: 'L1', AI_USE_TOOL: 'ChatGPT' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('log', '-1', '--format=%B').trim(), 'Subject\n\nAI-Use: L1 (ChatGPT)');
+  rmSync(dir, { recursive: true });
+});
+
+test('the README names an Action reference that exists today', () => {
+  const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  const ref = /uses: gorfednet\/ai-use-levels@(\S+)/.exec(readme)?.[1];
+  assert.ok(ref, 'the README has a uses line');
+  assert.match(ref, /^[0-9a-f]{40}$/, 'a full commit SHA, not a tag that may not exist');
+  const file = execFileSync('git', ['show', `${ref}:action.yml`], { cwd: root, encoding: 'utf8' });
+  assert.match(file, /using: composite/);
 });
 
 test('add refuses a bad token and a bad combination', () => {

@@ -64,23 +64,35 @@ export function humanForm(parts, spec = readJson('spec.json')) {
   return words.filter(Boolean).join(' · ');
 }
 
-// Returns the message with the tag added, or the same message when it already has one.
-// The tag joins the last paragraph when that paragraph is a trailer block (so it lands after
-// Co-Authored-By) and starts a new paragraph otherwise. Git's comment lines stay at the end.
+// Returns the message with the tag added, or the same message when it already has one or has no
+// text yet. An empty message stays empty, so git still aborts the commit. The tag joins the last
+// paragraph when that paragraph is a trailer block (so it lands after Co-Authored-By) and starts
+// a new paragraph otherwise. It goes above git's comment lines and above the scissors line that
+// "git commit -v" adds, because git drops everything from the scissors line down.
+const SCISSORS = /^# -+ >8 -+$/;
+
 export function addToMessage(message, line) {
   if (tagLines(message).length > 0) return message;
-  const lines = message.split('\n');
+  const all = message.split('\n');
+  const cut = all.findIndex((l) => SCISSORS.test(l));
+  const below = cut === -1 ? [] : all.slice(cut);
+  const lines = cut === -1 ? all : all.slice(0, cut);
+  if (!lines.some((l) => l.trim() !== '' && !l.startsWith('#'))) return message;
   let end = lines.length;
   while (end > 0 && lines[end - 1].trim() === '') end -= 1;
   while (end > 0 && lines[end - 1].startsWith('#')) end -= 1;
-  const comments = lines.slice(end).filter((l, i, all) => i < all.length - 1 || l.trim() !== '');
+  const comments = lines.slice(end).filter((l, i, rest) => i < rest.length - 1 || l.trim() !== '');
   const body = lines.slice(0, end);
   while (body.length > 0 && body[body.length - 1].trim() === '') body.pop();
   const paragraphs = body.join('\n').split(/\n\s*\n/);
   const last = paragraphs[paragraphs.length - 1];
   const isTrailerBlock = paragraphs.length > 1 && last.split('\n').every((l) => /^[A-Za-z][A-Za-z0-9-]*: \S/.test(l));
-  const head = body.length === 0 ? ['', ''] : [...body, ...(isTrailerBlock ? [] : [''])];
-  return [...head, line, ...(comments.length > 0 ? ['', ...comments, ''] : [''])].join('\n');
+  const head = [...body, ...(isTrailerBlock ? [] : [''])];
+  const out = [...head, line];
+  if (comments.length > 0) out.push('', ...comments);
+  if (below.length > 0) out.push(...(comments.length > 0 ? [] : ['']), ...below);
+  else out.push('');
+  return out.join('\n');
 }
 
 const OPTIONS = {
