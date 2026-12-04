@@ -55,7 +55,7 @@ node ai-use-levels/scripts/ai-use.mjs add --level L2 --hand made --door undo --t
 - To check pull requests in CI, add this step after a checkout with `fetch-depth: 0`. It sets up Node 22 for the rest of the job, so put it after your own tests if they run on another Node:
 
 ```yaml
-- uses: gorfednet/ai-use-levels@b90f0dda62f2709553ca3d13ee9e55bf0e6f6542
+- uses: gorfednet/ai-use-levels@d3aff2696477d12dd765a5a7f62bc9159e1a4bcf # v1.3.1
 ```
 
 Pin the commit, as above. It fails a pull request whose commits carry a malformed tag. The tools read the tokens from [spec.json](spec.json), so they follow the spec.
