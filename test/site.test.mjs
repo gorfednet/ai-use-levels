@@ -109,6 +109,14 @@ const invalid = [
   ['no Door at L3', { level: 'L3', tool: 'x' }],
   ['an unknown Hand', { level: 'L1', hand: 'wrote' }],
   ['an unknown Door', { level: 'L2', door: 'maybe' }],
+  ['a tool that holds the separator', { level: 'L1', tool: 'A · made' }],
+  ['a tool that is the word unread', { level: 'L1', tool: 'unread' }],
+  ['a tool that is the word undo', { level: 'L2', door: 'undo', tool: 'undo' }],
+  ['a tool that is the word touched', { level: 'L1', tool: 'touched' }],
+  ['a tool that is the word drafted', { level: 'L1', tool: 'drafted' }],
+  ['a tool that is the word made, in capitals', { level: 'L1', tool: 'MADE' }],
+  ['a tool that is the words no undo', { level: 'L3', door: 'undo', tool: ' no   undo ' }],
+  ['a tool that is a Level token', { level: 'L1', tool: 'L2' }],
   ['a tool with an open bracket', { level: 'L1', tool: 'Copilot (IDE' }],
   ['a tool that closes before it opens', { level: 'L1', tool: ') x (' }],
 ];
@@ -184,8 +192,49 @@ test('the embedded copy lists no token that spec.json lacks', () => {
 
 test('the page makes no network call and loads nothing from outside the folder', () => {
   const page = html.replace(/<!-- build:spec -->[\s\S]*?<!-- \/build:spec -->/, '');
-  assert.doesNotMatch(page, /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\b/);
-  assert.doesNotMatch(page, /<(script|link|img|iframe)\b[^>]*\b(src|href)="(https?:)?\/\//);
+  assert.deepEqual(networkUses(page), []);
+  assert.deepEqual(networkUses(builderText), []);
+});
+
+test('the network guard catches each way a page could reach out', () => {
+  const planted = [
+    'fetch("/x")', 'new XMLHttpRequest()', 'navigator.sendBeacon("/x")', 'new WebSocket("wss://x")',
+    'new EventSource("/x")', 'import("./x.js")', 'new Image()', 'new Worker("w.js")',
+    'a { background: url(https://x.test/a.png) }', '@import "x.css";',
+    '<script src="https://x.test/a.js"></script>', '<link href="//x.test/a.css">',
+    '<img src="http://x.test/a.png">', '<iframe src="https://x.test"></iframe>',
+    '<form action="https://x.test">', '<meta http-equiv="refresh" content="0;url=https://x.test">',
+  ];
+  for (const text of planted) assert.notDeepEqual(networkUses(text), [], text);
+  // near misses the page does use: a data: URI and an inline style with no url()
+  assert.deepEqual(networkUses('<img src="data:image/svg+xml,%3Csvg%3E">'), []);
+  assert.deepEqual(networkUses('a { color: red }'), []);
+});
+
+function networkUses(text) {
+  const checks = [
+    /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|Worker|SharedWorker)\b/,
+    /\bimport\s*\(/,
+    /\bnew\s+Image\b/,
+    /url\(\s*['"]?(?!data:)/i,
+    /@import\b/,
+    /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\b(src|href|data)\s*=\s*["']?(https?:)?\/\//i,
+    /<form\b[^>]*\baction\s*=/i,
+    /http-equiv\s*=\s*["']?refresh/i,
+  ];
+  return checks.filter((re) => re.test(text)).map(String);
+}
+
+test('a tool that only contains a token word is still allowed', () => {
+  assert.equal(build(data, { level: 'L1', tool: 'Made by Hand AI' }).human, 'L1 · Made by Hand AI');
+  assert.equal(build(data, { level: 'L1', tool: 'unread-bot' }).human, 'L1 · unread-bot');
+});
+
+test('builderSource refuses text that would break out of an inline script', () => {
+  assert.throws(() => builderSource('const a = "</script>";'), /inline script/);
+  assert.throws(() => builderSource('const a = "</SCRIPT >";'), /inline script/);
+  assert.throws(() => builderSource('// <!-- note'), /inline script/);
+  assert.equal(builderSource('const a = "<b>";'), 'const a = "<b>";');
 });
 
 test('builder.mjs is safe to copy in as a classic script', () => {

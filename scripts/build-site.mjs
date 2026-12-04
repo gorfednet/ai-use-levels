@@ -63,6 +63,10 @@ export function builderSource(source) {
   if (/^\s*import\s/m.test(source) || /export\s+default/.test(source)) {
     throw new Error('builder.mjs must have no import and no default export');
   }
+  // Inside an inline script, either would end the script or open an HTML comment.
+  if (/<\/script/i.test(source) || source.includes('<!--')) {
+    throw new Error('builder.mjs must not contain "</script" or "<!--": it is copied into an inline script');
+  }
   return source.replace(/^export /gm, '');
 }
 
