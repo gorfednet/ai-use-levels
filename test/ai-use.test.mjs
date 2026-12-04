@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, statSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { addToMessage, buildTag, humanForm, partsFrom } from '../scripts/ai-use.mjs';
+import { addToMessage, buildTag, commentPrefix, humanForm, partsFrom } from '../scripts/ai-use.mjs';
 import { readJson, root } from './lib/spec.mjs';
 
 const spec = readJson('spec.json');
@@ -283,6 +283,74 @@ test('the hook leaves a conflicted merge alone, even when it ends with git commi
   git('add', 'a');
   assert.equal(sh('commit', '-m', 'Merge topic').status, 0);
   assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/);
+  rmSync(dir, { recursive: true });
+});
+
+// A repository with the hook, a base commit and a topic branch, for the replay tests below.
+function replayRepo() {
+  const { dir, git } = tempRepo();
+  execFileSync('cp', [hook, path.join(dir, '.git', 'hooks', 'prepare-commit-msg')]);
+  const write = (name, text = name) => writeFileSync(path.join(dir, name), text);
+  write('a');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  git('checkout', '-qb', 'topic');
+  write('b');
+  git('add', '.');
+  git('commit', '-qm', 'topic work');
+  git('checkout', '-q', 'main');
+  const env = { ...ISOLATED, AI_USE_CLI: cli, AI_USE_LEVEL: 'L1', AI_USE_TOOL: 'ChatGPT' };
+  const sh = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8', env });
+  return { dir, git, sh, write };
+}
+
+test('the hook leaves a revert alone: clean, and --no-commit finished with -m', () => {
+  const { dir, git, sh } = replayRepo();
+  assert.equal(sh('merge', '-q', '--ff-only', 'topic').status, 0);
+  assert.equal(sh('revert', '--no-edit', 'HEAD').status, 0);
+  assert.match(git('log', '-1', '--format=%B'), /This reverts commit/);
+  assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/, 'a clean revert');
+  assert.equal(sh('revert', '--no-commit', 'HEAD').status, 0);
+  assert.equal(sh('commit', '-qm', 'Reapply topic work').status, 0);
+  assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/, 'a --no-commit revert');
+  rmSync(dir, { recursive: true });
+});
+
+test('the hook leaves a squash merge alone, even when it ends with git commit -m', () => {
+  const { dir, git, sh } = replayRepo();
+  assert.equal(sh('merge', '--squash', 'topic').status, 0);
+  assert.ok(existsSync(path.join(dir, '.git', 'SQUASH_MSG')));
+  assert.equal(sh('commit', '-qm', 'Squash topic').status, 0);
+  assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/);
+  rmSync(dir, { recursive: true });
+});
+
+test('add reads the comment prefix from the message when core.commentChar is auto, and keeps the tag above the scissors line', () => {
+  const line = 'AI-Use: L1 (ChatGPT)';
+  const scissors = '; ------------------------ >8 ------------------------\n; Do not modify or remove the line above.\ndiff --git a/x b/x\n';
+  assert.equal(
+    addToMessage(`Subject\n\n; Please enter a message\n${scissors}`, line, ';'),
+    `Subject\n\nAI-Use: L1 (ChatGPT)\n\n; Please enter a message\n${scissors}`,
+  );
+  assert.equal(commentPrefix(`Subject\n${scissors}`, 'auto'), ';');
+  assert.equal(commentPrefix('Subject\n', 'auto'), '#');
+  assert.equal(commentPrefix('Subject\n', undefined), '#');
+  assert.equal(commentPrefix('Subject\n', '//'), '//');
+});
+
+test('the hook keeps its tag through git commit -v when core.commentChar is not #', () => {
+  const { dir, git } = tempRepo();
+  execFileSync('cp', [hook, path.join(dir, '.git', 'hooks', 'prepare-commit-msg')]);
+  git('config', 'core.commentChar', ';');
+  writeFileSync(path.join(dir, 'a'), '1');
+  git('add', '.');
+  const result = spawnSync('git', ['commit', '-v', '-e', '-m', 'Subject'], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...ISOLATED, GIT_EDITOR: 'true', AI_USE_CLI: cli, AI_USE_LEVEL: 'L1', AI_USE_TOOL: 'ChatGPT' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('log', '-1', '--format=%B').trim(), 'Subject\n\nAI-Use: L1 (ChatGPT)');
   rmSync(dir, { recursive: true });
 });
 

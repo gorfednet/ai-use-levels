@@ -69,18 +69,33 @@ export function humanForm(parts, spec = readJson('spec.json')) {
 // paragraph when that paragraph is a trailer block (so it lands after Co-Authored-By) and starts
 // a new paragraph otherwise. It goes above git's comment lines and above the scissors line that
 // "git commit -v" adds, because git drops everything from the scissors line down.
-const SCISSORS = /^# -+ >8 -+$/;
+// The comment prefix git uses: core.commentString, else core.commentChar, else "#". With
+// core.commentChar=auto git picks a character per message, so it is read from the scissors line.
+export function commentPrefix(message, configured) {
+  const prefix = configured === undefined || configured === '' ? '#' : configured;
+  if (prefix !== 'auto') return prefix;
+  return /^(\S) -+ >8 -+$/m.exec(message)?.[1] ?? '#';
+}
 
-export function addToMessage(message, line) {
+function readCommentConfig() {
+  for (const key of ['core.commentString', 'core.commentChar']) {
+    const result = spawnSync('git', ['config', '--get', key], { encoding: 'utf8' });
+    if (result.status === 0 && result.stdout.trim() !== '') return result.stdout.trim();
+  }
+  return undefined;
+}
+
+export function addToMessage(message, line, prefix = '#') {
   if (tagLines(message).length > 0) return message;
   const all = message.split('\n');
-  const cut = all.findIndex((l) => SCISSORS.test(l));
+  const scissors = `${prefix} ------------------------ >8 ------------------------`;
+  const cut = all.findIndex((l) => l === scissors);
   const below = cut === -1 ? [] : all.slice(cut);
   const lines = cut === -1 ? all : all.slice(0, cut);
-  if (!lines.some((l) => l.trim() !== '' && !l.startsWith('#'))) return message;
+  if (!lines.some((l) => l.trim() !== '' && !l.startsWith(prefix))) return message;
   let end = lines.length;
   while (end > 0 && lines[end - 1].trim() === '') end -= 1;
-  while (end > 0 && lines[end - 1].startsWith('#')) end -= 1;
+  while (end > 0 && lines[end - 1].startsWith(prefix)) end -= 1;
   const comments = lines.slice(end).filter((l, i, rest) => i < rest.length - 1 || l.trim() !== '');
   const body = lines.slice(0, end);
   while (body.length > 0 && body[body.length - 1].trim() === '') body.pop();
@@ -145,7 +160,7 @@ export function run(argv, io = { out: console.log, err: console.error }) {
     }
     const file = positionals[0];
     const before = readFileSync(file, 'utf8');
-    const after = addToMessage(before, line);
+    const after = addToMessage(before, line, commentPrefix(before, readCommentConfig()));
     if (after !== before) writeFileSync(file, after);
     return 0;
   } catch (error) {
