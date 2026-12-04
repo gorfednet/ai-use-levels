@@ -229,7 +229,7 @@ test('install.sh refuses outside a git repository', () => {
 test('action.yml runs ai-use check and CI uses it on its own range', () => {
   const action = readFileSync(path.join(root, 'action.yml'), 'utf8');
   assert.match(action, /using: composite/);
-  assert.match(action, /scripts\/ai-use\.mjs" check/);
+  assert.match(action, /scripts\/ai-use\.mjs" check "\$INPUT_BASE\.\.\$INPUT_HEAD"/);
   const ci = readFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
   assert.match(ci, /uses: \.\/\s*$/m);
 });
