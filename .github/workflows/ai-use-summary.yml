@@ -1,0 +1,54 @@
+# Reusable: one comment on a pull request that counts its commits' AI-Use tags by Level and flags each
+# unread or highest-Level commit for a closer read. Comment only. It never fails the pull request, with
+# no tags, with a tag it can't read, or when the token can't comment (a pull request from a fork).
+#
+# Call it from a pull_request workflow, and give the caller's job pull-requests: write:
+#   jobs:
+#     summary:
+#       permissions: { contents: read, pull-requests: write }
+#       uses: gorfednet/ai-use-levels/.github/workflows/ai-use-summary.yml@<commit>
+#       with: { ref: <the same commit> }
+name: ai-use-summary
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The ai-use-levels commit, tag or branch whose script runs. Pin the same commit as the workflow.
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One run per pull request, newest wins: 2 overlapping runs could post 2 comments or write an old range last.
+    concurrency:
+      group: ai-use-summary-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: gorfednet/ai-use-levels
+          ref: ${{ inputs.ref }}
+          path: .ai-use-levels
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comment the AI-Use summary
+        # A comment never fails a pull request.
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node .ai-use-levels/scripts/pr-summary.mjs --range "$RANGE" --post --repo "$GITHUB_REPOSITORY" --pr "$PR"
