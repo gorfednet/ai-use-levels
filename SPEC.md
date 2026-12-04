@@ -185,6 +185,7 @@ Examples:
 | Where | Mark | Full tag behind it |
 |---|---|---|
 | A blog post byline, linked | L1 mark | `L1 · drafted · Claude Opus 5.5` |
+| A site footer | the level's mark | the full tag in the panel the mark opens |
 | A slide footer | L2 mark | `L2 · made · undo · Claude Code` in the speaker notes and the deck's sources slide |
 | An overlay on a generated image | L1 mark | `L1 · made · Midjourney` in the image's caption and sidecar |
 | A support bot's display name | L3 mark | the dated standing tag on the help page: `L3 · made · no undo · (tool)`, since June 2026 |
