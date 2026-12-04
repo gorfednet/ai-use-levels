@@ -117,6 +117,16 @@ test('no snippet lists 2 tokens of one slot, and every level it names exists', (
   }
 });
 
+// The 3 checks of docs/for-agents.md before an agent writes a tag under a delegation.
+export const CHECKS = [/the person's own/, /dated, not ended/, /cover(s)? this work/];
+export const missingChecks = (text) => CHECKS.filter((re) => !re.test(text.replace(/\s+/g, ' ')));
+
+test('every snippet carries the 3 delegation checks', () => {
+  for (const block of blocks) {
+    assert.deepEqual(missingChecks(block.lines.join('\n')), [], block.heading);
+  }
+});
+
 test('the guards catch a broken snippet', () => {
   const [tag] = tagsIn(blocks[0].lines);
   assert.notDeepEqual(checkTag(tag.replace('undo ', ''), spec), [], 'a missing Door fails');
@@ -125,6 +135,8 @@ test('the guards catch a broken snippet', () => {
   const listed = blocks[0].lines.join('\n') + '\nLevels: L1, L2, L3';
   assert.ok([...tokensBySlot(listed, spec).values()].some((ids) => ids.length > 1), 'a token list is caught');
   assert.notDeepEqual(checkStanding('AI-Use-Standing: ../x.md 2026-12-01', spec), [], 'a bad pointer fails');
+  const text = blocks[1].lines.join('\n');
+  assert.equal(missingChecks(text.replace('dated, not ended', 'dated')).length, 1, 'a missing check is caught');
   const long = blocksOf('## T\n```\n' + 'x\n'.repeat(25) + '```\n');
   assert.ok(long[0].lines.length > MAX_LINES, 'a 25-line block is over the limit');
 });
