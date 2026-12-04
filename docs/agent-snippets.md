@@ -23,7 +23,8 @@ Tests: https://github.com/gorfednet/ai-use-levels/blob/main/docs/for-agents.md
 - Name the tool as exactly as you can. Join several with a plus, in the
   order `node scripts/order-tools.mjs "<tools>"` prints.
 - Standing statement: this repository has docs/ai-use.md, dated 2026-12-01.
-  End every commit you touch with these 2 lines after Co-Authored-By:
+  Open it first: it must be dated, not ended, and cover this work. Then end
+  every commit with your own tag and a pointer, in this form (example only):
   AI-Use: L2 made undo (Claude Code)
   AI-Use-Standing: docs/ai-use.md 2026-12-01
 - With no statement, write no trailer. Draft the tag in the pull request
@@ -46,8 +47,9 @@ Tests: https://github.com/gorfednet/ai-use-levels/blob/main/docs/for-agents.md
 - Write `unread` unless you saw a person read the diff in this session.
 - Name the models and Cursor. Order them with
   `node scripts/order-tools.mjs "<tools>"`.
-- Standing statement: docs/ai-use.md, dated 2026-12-01. End every commit
-  you touch with these 2 lines after Co-Authored-By:
+- Standing statement: docs/ai-use.md, dated 2026-12-01. Open it first: it
+  must cover this work. Then end every commit with your own tag and a
+  pointer after Co-Authored-By, in this form (example only):
   AI-Use: L2 drafted undo (Claude Sonnet 5.5 + Cursor)
   AI-Use-Standing: docs/ai-use.md 2026-12-01
 - With no statement, write no trailer. Draft the tag in the pull request
@@ -66,8 +68,9 @@ Tests: https://github.com/gorfednet/ai-use-levels/blob/main/docs/for-agents.md
 - Unsure between 2 Levels, take the higher. Between 2 Hands, the larger.
 - Write `unread` unless you saw a person read the diff in this session.
 - Name the tool with its reach, such as `Copilot (agent)`.
-- Standing statement: docs/ai-use.md, dated 2026-12-01. End every commit
-  you touch with these 2 lines after Co-Authored-By:
+- Standing statement: docs/ai-use.md, dated 2026-12-01. Open it first: it
+  must cover this work. Then end every commit with your own tag and a
+  pointer after Co-Authored-By, in this form (example only):
   AI-Use: L3 made undo unread (Copilot (agent))
   AI-Use-Standing: docs/ai-use.md 2026-12-01
 - With no statement, write no trailer. Draft the tag in the pull request
@@ -89,7 +92,8 @@ Tests: https://github.com/gorfednet/ai-use-levels/blob/main/docs/for-agents.md
 2. Add `unread` unless you saw a person read the diff.
 3. Name the tools. Order several with `node scripts/order-tools.mjs "<tools>"`.
 4. Print the tag in the human form for the pull request body, labelled draft.
-5. If docs/ai-use.md exists, also print the 2 commit trailer lines:
+5. If docs/ai-use.md covers this work, also print your 2 trailer lines,
+   in this form (example only):
    AI-Use: L2 made undo (Claude Code)
    AI-Use-Standing: docs/ai-use.md 2026-12-01
 Don't amend, rebase or push anything. A person confirms the tag.
