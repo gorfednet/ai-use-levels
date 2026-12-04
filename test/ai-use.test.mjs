@@ -263,6 +263,29 @@ test('the hook leaves cherry-picked and rebased commits alone', () => {
   rmSync(dir, { recursive: true });
 });
 
+test('the hook leaves a conflicted merge alone, even when it ends with git commit -m', () => {
+  const { dir, git } = tempRepo();
+  execFileSync('cp', [hook, path.join(dir, '.git', 'hooks', 'prepare-commit-msg')]);
+  const write = (text) => writeFileSync(path.join(dir, 'a'), text);
+  write('base\n');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  git('checkout', '-qb', 'topic');
+  write('topic\n');
+  git('commit', '-qam', 'topic work');
+  git('checkout', '-q', 'main');
+  write('main\n');
+  git('commit', '-qam', 'main work');
+  const env = { ...ISOLATED, AI_USE_CLI: cli, AI_USE_LEVEL: 'L1', AI_USE_TOOL: 'ChatGPT' };
+  const sh = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8', env });
+  assert.notEqual(sh('merge', 'topic').status, 0, 'the merge conflicts');
+  write('resolved\n');
+  git('add', 'a');
+  assert.equal(sh('commit', '-m', 'Merge topic').status, 0);
+  assert.doesNotMatch(git('log', '-1', '--format=%B'), /AI-Use/);
+  rmSync(dir, { recursive: true });
+});
+
 test('install.sh refuses a clone path it cannot bake in safely', () => {
   const base = tempDir();
   const clone = path.join(base, "o'brien & co");

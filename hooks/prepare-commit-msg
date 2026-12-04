@@ -12,8 +12,8 @@ msg_file=${1:-}
 # template, merge or squash message is left alone, so closing an untouched editor still aborts.
 case "${2:-}" in message | commit) ;; *) exit 0 ;; esac
 
-# A cherry-pick, rebase or revert replays work the person may not have written. Never tag it.
-for state in CHERRY_PICK_HEAD REVERT_HEAD sequencer rebase-merge rebase-apply; do
+# A merge, cherry-pick, rebase or revert replays work the person may not have written. Never tag it.
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD sequencer rebase-merge rebase-apply; do
   [ ! -e "$(git rev-parse --git-path "$state" 2>/dev/null)" ] || exit 0
 done
 
