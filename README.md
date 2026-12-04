@@ -60,6 +60,43 @@ node ai-use-levels/scripts/ai-use.mjs add --level L2 --hand made --door undo --t
 
 Pin the commit, as above. It fails a pull request whose commits carry a malformed tag. The tools read the tokens from [spec.json](spec.json), so they follow the spec.
 
+### A summary comment on each pull request
+
+One comment per pull request counts its commits' tags by Level. It flags each commit that is `unread` or at the highest Level for a closer read. It only comments. It never fails a pull request, with no tags, a tag it can't read, or a token that can't comment (a pull request from a fork). Each push updates the same comment.
+
+```markdown
+### AI Use tags on this pull request
+
+3 commits: 2 tagged, 1 with no tag.
+
+| Level | Commits |
+| --- | --- |
+| L2 Supervised | 1 |
+| L3 Unattended | 1 |
+
+Worth a closer read (L3 or flagged):
+- 3f9a2c1 `L3 made undo unread (Claude Code)` `Add retry to the sync job`
+```
+
+Add a workflow to your repository. Pin one commit for both lines:
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+jobs:
+  summary:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: gorfednet/ai-use-levels/.github/workflows/ai-use-summary.yml@<commit>
+    with:
+      ref: <commit>
+```
+
+With no tags on the range it says "No tags" and claims nothing. `node scripts/pr-summary.mjs --range <base>..<head>` prints the comment without posting it.
+
 ## Read it
 
 - [SPEC.md](SPEC.md): the specification, version 1.3.

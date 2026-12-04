@@ -1,0 +1,20 @@
+# This repository's own pull requests get the same summary comment it offers others.
+# A pull request from a fork is skipped: its token can't comment.
+name: ai-use-summary-pr
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  summary:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/ai-use-summary.yml
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
