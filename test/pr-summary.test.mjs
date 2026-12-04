@@ -143,7 +143,7 @@ test('it posts one comment, and updates it on the next run instead of adding a s
   } finally {
     first.close();
   }
-  const second = await fakeApi([{ id: 1, body: 'someone else' }, { id: 42, body: `${MARKER}\nold` }]);
+  const second = await fakeApi([{ id: 1, body: 'someone else' }, { id: 41, user: { login: 'mallory' }, body: `${MARKER}\nfake` }, { id: 42, user: { login: 'github-actions[bot]' }, body: `${MARKER}\nold` }]);
   try {
     const run2 = await post(r.range, r.dir, second.url);
     assert.equal(run2.status, 0);
@@ -152,6 +152,19 @@ test('it posts one comment, and updates it on the next run instead of adding a s
     assert.deepEqual(writes.map((w) => [w.method, w.url]), [['PATCH', '/repos/o/n/issues/comments/42']]);
   } finally {
     second.close();
+    r.done();
+  }
+});
+
+test('a marker quoted by someone else is not the summary: with only that, it creates its own', async () => {
+  const r = repoWith(['a\n\nAI-Use: L1 (ChatGPT)']);
+  const api = await fakeApi([{ id: 9, user: { login: 'mallory' }, body: `${MARKER}\nfake` }]);
+  try {
+    const run = await post(r.range, r.dir, api.url);
+    assert.match(run.out, /comment created/);
+    assert.deepEqual(api.seen.filter((s) => s.method !== 'GET').map((s) => s.method), ['POST']);
+  } finally {
+    api.close();
     r.done();
   }
 });
@@ -176,6 +189,7 @@ test('the reusable workflow only comments, and the script carries no token list'
   const workflow = readText('.github/workflows/ai-use-summary.yml');
   assert.match(workflow, /^on:\n {2}workflow_call:/m, 'it is reusable');
   assert.match(workflow, /name: Comment the AI-Use summary\n\s+# [^\n]*\n\s+continue-on-error: true/, 'the comment step cannot fail the job');
+  assert.match(workflow, /concurrency:\n\s+group: ai-use-summary-[^\n]*pull_request\.number[^\n]*\n\s+cancel-in-progress: true/, 'one run per pull request');
   assert.match(workflow, /pull-requests: write/);
   assert.doesNotMatch(workflow, /contents: write/);
   const source = readText('scripts/pr-summary.mjs');

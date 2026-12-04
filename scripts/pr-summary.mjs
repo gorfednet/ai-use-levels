@@ -8,6 +8,8 @@
 //   node scripts/pr-summary.mjs --range <base>..<head>                           print the comment
 //   node scripts/pr-summary.mjs --range <base>..<head> --post --repo o/n --pr 7  post or update it
 //
+// It updates only a comment written by github-actions[bot] (or --author <login>, for a token of another account).
+//
 // --post reads GITHUB_TOKEN, and GITHUB_API_URL when set (GitHub Actions sets it).
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
@@ -90,7 +92,10 @@ export function summarize(commits, spec) {
 
 // Posts the body, or updates the comment that carries MARKER. Returns "created", "updated" or
 // "skipped: <why>". It never throws, so a refused token or an API error can't fail the caller.
-export async function postComment({ body, repo, pr, token, api = 'https://api.github.com' }) {
+export const BOT = 'github-actions[bot]';
+
+// Only a comment by the poster counts as the summary: anyone can quote the marker on a public pull request.
+export async function postComment({ body, repo, pr, token, api = 'https://api.github.com', author = BOT }) {
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: 'application/vnd.github+json',
@@ -104,7 +109,7 @@ export async function postComment({ body, repo, pr, token, api = 'https://api.gi
       const res = await fetch(`${base}/${pr}/comments?per_page=100&page=${page}`, { headers });
       if (!res.ok) return `skipped: GitHub answered ${res.status} reading comments`;
       const list = await res.json();
-      existing = list.find((c) => typeof c.body === 'string' && c.body.startsWith(MARKER));
+      existing = list.find((c) => c.user?.login === author && typeof c.body === 'string' && c.body.startsWith(MARKER));
       if (list.length < 100) break;
     }
     const res = existing
@@ -122,7 +127,7 @@ export async function main(argv) {
   try {
     ({ values } = parseArgs({
       args: argv,
-      options: { range: { type: 'string' }, post: { type: 'boolean' }, repo: { type: 'string' }, pr: { type: 'string' } },
+      options: { range: { type: 'string' }, post: { type: 'boolean' }, repo: { type: 'string' }, pr: { type: 'string' }, author: { type: 'string' } },
     }));
   } catch (error) {
     console.error(`pr-summary: ${error.message}`);
@@ -148,7 +153,7 @@ export async function main(argv) {
     console.log('pr-summary: no comment posted: --repo, --pr and GITHUB_TOKEN are needed');
     return 0;
   }
-  const result = await postComment({ body, repo: values.repo, pr: values.pr, token, api: process.env.GITHUB_API_URL || undefined });
+  const result = await postComment({ body, repo: values.repo, pr: values.pr, token, api: process.env.GITHUB_API_URL || undefined, author: values.author || BOT });
   console.log(`pr-summary: comment ${result}`);
   return 0;
 }
