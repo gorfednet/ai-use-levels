@@ -84,6 +84,15 @@ test('a tool with quotes and angle brackets cannot break out of the meta attribu
   assert.equal(built.meta, '<meta name="AI-Use" content="L1 (A &quot;B&quot; &lt;i&gt;&amp;)">');
 });
 
+test('the front matter line is quoted only when plain YAML would break', () => {
+  const fm = (tool) => build(data, { level: 'L1', tool }).frontMatter;
+  assert.equal(fm('Claude Code'), 'AI-Use: L1 (Claude Code)');
+  assert.equal(fm('Tool #2'), 'AI-Use: "L1 (Tool #2)"');
+  assert.equal(fm('GPT-5: Thinking'), 'AI-Use: "L1 (GPT-5: Thinking)"');
+  assert.equal(fm('A "B"'), 'AI-Use: "L1 (A \\"B\\")"');
+  assert.equal(fm('Tool#2'), 'AI-Use: L1 (Tool#2)');
+});
+
 test('a nested reach parenthetical is kept', () => {
   assert.equal(build(data, { level: 'L1', hand: 'touched', tool: 'Copilot (IDE)' }).machine, 'AI-Use: L1 touched (Copilot (IDE))');
 });

@@ -57,6 +57,13 @@ export function problems(data, parts) {
 const escapeAttr = (text) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// SPEC.md puts the same line in front matter. A plain YAML value is cut at " #" and fails on ": ",
+// so a value holding either (or a quote or backslash) goes in double quotes.
+function yamlLine(body) {
+  if (!/: | #|["\\]/.test(body)) return `AI-Use: ${body}`;
+  return `AI-Use: "${body.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
 // The tag in every form the page offers. Throws when the parts are not a valid tag.
 export function build(data, parts) {
   const bad = problems(data, parts);
@@ -79,7 +86,7 @@ export function build(data, parts) {
     human,
     machine,
     meta: `<meta name="AI-Use" content="${escapeAttr(machineBody)}">`,
-    frontMatter: machine,
+    frontMatter: yamlLine(machineBody),
     footer: `AI use: ${human}. AI Use Levels ${data.version}: ${data.canonical}`,
   };
 }

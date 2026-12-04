@@ -26,7 +26,7 @@ The machine form uses the same tokens and puts the tool in parentheses. Add one 
 - In an HTML page: `<meta name="AI-Use" content="L2 made undo (Claude Code)">`
 - In a LinkedIn post, or any running text, at the end: `(This post: L1 · drafted · Claude Opus 5.5)`
 
-Or build the tag in 10 seconds with [site/index.html](site/index.html). It's one page that works from a file, makes no network calls and copies the forms above. `node scripts/build-site.mjs` refreshes its copy of `spec.json`.
+Or build the tag in 10 seconds with [site/index.html](site/index.html). It's one page that works from a file and makes no network calls. It copies the short and full tags, the commit trailer, the HTML meta, a front matter line and a one-line footer. It writes no `AI-Use-Standing` pointer. `node scripts/build-site.mjs` refreshes its copy of `spec.json`.
 
 Where 4 words don't fit, a mark can stand for the Level. It's a circle for the work with a dot for the tool, placed outside the circle, on its edge or inside it. The SVGs are in [marks/](marks/) under CC0.
 
