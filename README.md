@@ -26,9 +26,39 @@ The machine form uses the same tokens and puts the tool in parentheses. Add one 
 - In an HTML page: `<meta name="AI-Use" content="L2 made undo (Claude Code)">`
 - In a LinkedIn post, or any running text, at the end: `(This post: L1 · drafted · Claude Opus 5.5)`
 
+Or build the tag in 10 seconds with [site/index.html](site/index.html). It's one page that works from a file and makes no network calls. It copies the short and full tags, the commit trailer, the HTML meta, a front matter line and a one-line footer. It writes no `AI-Use-Standing` pointer. `node scripts/build-site.mjs` refreshes its copy of `spec.json`.
+
 Where 4 words don't fit, a mark can stand for the Level. It's a circle for the work with a dot for the tool, placed outside the circle, on its edge or inside it. The SVGs are in [marks/](marks/) under CC0.
 
 [SPEC.md](SPEC.md) has the rules, the test for each token and 18 worked examples.
+
+## Use it in your repository
+
+Shortest tag first. In a commit message:
+
+```
+AI-Use: L1 (ChatGPT)
+```
+
+A commit with no tag claims nothing. A tool for the rest needs Node 22 and nothing else:
+
+```
+git clone https://github.com/gorfednet/ai-use-levels
+node ai-use-levels/scripts/ai-use.mjs add --level L2 --hand made --door undo --tool "Claude Code" .git/COMMIT_EDITMSG
+```
+
+- `ai-use add` appends the line to a commit message file once, after `Co-Authored-By`. It refuses a bad token or a tag that doesn't fit (an L2 with no Door).
+- `ai-use format` prints the human form, `L2 · made · undo · Claude Code`, from the same flags.
+- `ai-use check <base>..<head>` checks the form of every tag in a range. A missing tag passes.
+- Run `sh ai-use-levels/hooks/install.sh` inside your repository once. After that, set `AI_USE_LEVEL`, `AI_USE_HAND`, `AI_USE_DOOR`, `AI_USE_TOOL` (and `AI_USE_UNREAD=1`) and each commit gets its line. With `AI_USE_LEVEL` unset, the hook does nothing. It tags a message given with `-m` or `-F`, and an amended commit (`--amend`, `-c`, `-C`). It skips everything else: an editor or template message, a merge or squash message, a merge, squash, cherry-pick, rebase or revert that git marks as in progress, and the message git drafts for a revert (it says `This reverts commit`). Closing an untouched editor still aborts the commit.
+  - The hook can't tell whose work a commit holds. A commit after `git cherry-pick --no-commit` is tagged like any other, because git marks nothing then. So is an amend of someone else's commit. When the variables are set, the tag is yours, and you own it.
+- To check pull requests in CI, add this step after a checkout with `fetch-depth: 0`. It sets up Node 22 for the rest of the job, so put it after your own tests if they run on another Node:
+
+```yaml
+- uses: gorfednet/ai-use-levels@b90f0dda62f2709553ca3d13ee9e55bf0e6f6542
+```
+
+Pin the commit, as above. It fails a pull request whose commits carry a malformed tag. The tools read the tokens from [spec.json](spec.json), so they follow the spec.
 
 ## Read it
 
@@ -40,6 +70,7 @@ Where 4 words don't fit, a mark can stand for the Level. It's a circle for the w
 - [docs/delegation.md](docs/delegation.md): the author's delegation of the tag confirmation.
 - [CHANGELOG.md](CHANGELOG.md): what each version changed.
 - [docs/for-agents.md](docs/for-agents.md): what an agent may draft, what a person confirms and how a person delegates the confirmation.
+- [docs/agent-snippets.md](docs/agent-snippets.md): text to paste into `CLAUDE.md`, Cursor rules, Copilot instructions or a Claude Code command, so the agent drafts the tag itself.
 
 The canonical page is https://papers.4thcltr.com/ai-use-levels/. It serves each version at its own URL, so a tag can cite a version that never moves.
 

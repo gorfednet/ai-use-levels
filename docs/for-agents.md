@@ -28,6 +28,8 @@ AI-Use-Standing: https://github.com/gorfednet/ai-use-levels/blob/main/docs/deleg
 
 The person corrects the tag if it's wrong. The same agent in this repository is in the first case, because the delegation doesn't cover it.
 
+Ready-to-paste instructions for Claude Code, Cursor and Copilot are in [agent-snippets.md](agent-snippets.md).
+
 ## What you can't see from your session
 
 Your session only sees part of the work. Without a delegation, you say so in the draft and the person settles it. Under a delegation nobody settles it before the commit, so section 3 gives you a rule for each gap.

@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm ci
       # Runs the same suite as `npm test`, then fails if fewer tests executed than the
-      # floor (194 in CI at this head on 3 December 2026: 187 on main plus the 7 tests of the floor script; floor about 5 percent under).
+      # floor (308 executed at this head on 4 December 2026: 280 on main plus the 28 tests of the ai-use command; the floor is 184 plus 78 tag-builder tests plus those 28).
       - run: npm run test:floor
         if: ${{ !cancelled() }}
       - name: AI-Use trailers on the pull request's commits
@@ -36,3 +36,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-trailers.mjs --range "$BASE_SHA..$HEAD_SHA"
+
+  # The reusable action, run on this repository's own range. A pull request only.
+  trailer-action:
+    name: ci / trailer-action
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
