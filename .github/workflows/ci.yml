@@ -36,3 +36,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-trailers.mjs --range "$BASE_SHA..$HEAD_SHA"
+
+  # The reusable action, run on this repository's own range. A pull request only.
+  trailer-action:
+    name: ci / trailer-action
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./

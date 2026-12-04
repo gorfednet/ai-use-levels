@@ -14,5 +14,8 @@
   },
   "devDependencies": {
     "ajv": "8.20.0"
+  },
+  "bin": {
+    "ai-use": "scripts/ai-use.mjs"
   }
 }
