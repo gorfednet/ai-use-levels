@@ -126,6 +126,9 @@ test('the README names an Action reference that exists today', () => {
   const ref = /uses: gorfednet\/ai-use-levels@(\S+)/.exec(readme)?.[1];
   assert.ok(ref, 'the README has a uses line');
   assert.match(ref, /^[0-9a-f]{40}$/, 'a full commit SHA, not a tag that may not exist');
+  // On a branch only, the pin dies when the branch is deleted. It must be in this history.
+  const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', ref, 'HEAD'], { cwd: root });
+  assert.equal(ancestor.status, 0, `${ref} is not an ancestor of HEAD`);
   const file = execFileSync('git', ['show', `${ref}:action.yml`], { cwd: root, encoding: 'utf8' });
   assert.match(file, /using: composite/);
 });
