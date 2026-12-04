@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm ci
       # Runs the same suite as `npm test`, then fails if fewer tests executed than the
-      # floor (269 executed at this head on 4 December 2026: 194 on main plus the 75 tests of the tag builder; the floor is 184 plus those 75).
+      # floor (272 executed at this head on 4 December 2026: 194 on main plus the 78 tests of the tag builder; the floor is 184 plus those 78).
       - run: npm run test:floor
         if: ${{ !cancelled() }}
       - name: AI-Use trailers on the pull request's commits

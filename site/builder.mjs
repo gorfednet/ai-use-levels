@@ -54,8 +54,9 @@ export function problems(data, parts) {
   // The human form is split on its separator and read by token spelling, so a tool that holds the
   // separator or spells a token would be misread as a Hand, a Door, the flag or a Level.
   if (tool.includes(SEP)) out.push('The tool cannot hold " · ".');
-  const words = [...data.levels, ...data.hands, ...data.doors, data.flag].map((t) => t.id.toLowerCase());
-  if (words.includes(tool.toLowerCase())) out.push(`The tool cannot be the word "${tool}": it is a tag token.`);
+  const words = [...data.levels.flatMap((l) => [l.id, l.name]), ...data.hands, ...data.doors, data.flag]
+    .map((t) => (typeof t === 'string' ? t : t.id).toLowerCase());
+  if (words.includes(tool.toLowerCase()) || /^l\d+$/i.test(tool)) out.push(`The tool cannot be the word "${tool}": it is a tag token.`);
   return out;
 }
 

@@ -116,6 +116,9 @@ const invalid = [
   ['a tool that is the word drafted', { level: 'L1', tool: 'drafted' }],
   ['a tool that is the word made, in capitals', { level: 'L1', tool: 'MADE' }],
   ['a tool that is the words no undo', { level: 'L3', door: 'undo', tool: ' no   undo ' }],
+  ['a tool that is a Level name', { level: 'L1', tool: 'None' }],
+  ['a tool that is the Level name Unattended, in capitals', { level: 'L1', tool: 'UNATTENDED' }],
+  ['a tool that is an L and a digit', { level: 'L1', tool: 'L4' }],
   ['a tool that is a Level token', { level: 'L1', tool: 'L2' }],
   ['a tool with an open bracket', { level: 'L1', tool: 'Copilot (IDE' }],
   ['a tool that closes before it opens', { level: 'L1', tool: ') x (' }],
@@ -228,6 +231,7 @@ function networkUses(text) {
 test('a tool that only contains a token word is still allowed', () => {
   assert.equal(build(data, { level: 'L1', tool: 'Made by Hand AI' }).human, 'L1 · Made by Hand AI');
   assert.equal(build(data, { level: 'L1', tool: 'unread-bot' }).human, 'L1 · unread-bot');
+  assert.equal(build(data, { level: 'L1', tool: 'L4 Bot' }).human, 'L1 · L4 Bot');
 });
 
 test('builderSource refuses text that would break out of an inline script', () => {
