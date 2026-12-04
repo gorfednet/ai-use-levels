@@ -278,6 +278,23 @@ test('install.sh refuses a clone path it cannot bake in safely', () => {
   rmSync(dir, { recursive: true });
 });
 
+test('the hook leaves a commit.template message alone, so an untouched editor still aborts', () => {
+  const { dir, git } = tempRepo();
+  execFileSync('cp', [hook, path.join(dir, '.git', 'hooks', 'prepare-commit-msg')]);
+  writeFileSync(path.join(dir, 'template.txt'), 'Subject: \n\nWhat changed and why.\n');
+  git('config', 'commit.template', 'template.txt');
+  writeFileSync(path.join(dir, 'a'), '1');
+  git('add', '.');
+  const result = spawnSync('git', ['commit'], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...ISOLATED, GIT_EDITOR: 'true', AI_USE_CLI: cli, AI_USE_LEVEL: 'L1', AI_USE_TOOL: 'ChatGPT' },
+  });
+  assert.notEqual(result.status, 0, 'git aborts an untouched template');
+  assert.match(result.stderr, /did not edit the message/);
+  rmSync(dir, { recursive: true });
+});
+
 test('install.sh installs the hook, bakes the path, and will not replace a different hook', () => {
   const { dir, git } = tempRepo();
   const run = (...args) => spawnSync('sh', [installer, ...args], { cwd: dir, encoding: 'utf8', env: ISOLATED });

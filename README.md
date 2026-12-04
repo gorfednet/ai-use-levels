@@ -50,7 +50,7 @@ node ai-use-levels/scripts/ai-use.mjs add --level L2 --hand made --door undo --t
 - `ai-use add` appends the line to a commit message file once, after `Co-Authored-By`. It refuses a bad token or a tag that doesn't fit (an L2 with no Door).
 - `ai-use format` prints the human form, `L2 · made · undo · Claude Code`, from the same flags.
 - `ai-use check <base>..<head>` checks the form of every tag in a range. A missing tag passes.
-- Run `sh ai-use-levels/hooks/install.sh` inside your repository once. After that, set `AI_USE_LEVEL`, `AI_USE_HAND`, `AI_USE_DOOR`, `AI_USE_TOOL` (and `AI_USE_UNREAD=1`) and each commit gets its line. With `AI_USE_LEVEL` unset, the hook does nothing. It tags `-m`, `-F` and `--amend` commits. It never tags a cherry-pick, rebase or revert in progress, so it doesn't put your tag on someone else's work. In an editor commit the message starts empty, so the hook adds nothing there.
+- Run `sh ai-use-levels/hooks/install.sh` inside your repository once. After that, set `AI_USE_LEVEL`, `AI_USE_HAND`, `AI_USE_DOOR`, `AI_USE_TOOL` (and `AI_USE_UNREAD=1`) and each commit gets its line. With `AI_USE_LEVEL` unset, the hook does nothing. It tags `-m`, `-F` and `--amend` commits. It never tags a cherry-pick, rebase or revert in progress, so it doesn't put your tag on someone else's work. It leaves editor, template, merge and squash messages alone, so closing an untouched editor still aborts the commit.
 - To check pull requests in CI, add this step after a checkout with `fetch-depth: 0`:
 
 ```yaml
