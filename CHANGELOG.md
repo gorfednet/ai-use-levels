@@ -4,7 +4,7 @@ The scheme is versioned. A minor version adds tokens, flags or slots, or settles
 
 ## 1.3.1 (2026-12-03)
 
-Wording only. Section 8's examples table gains a row: a site footer shows the level's mark, and the full tag sits in the panel the mark opens. It's a patch because it adds no token, flag or slot. `spec.json`, `package.json` and `CITATION.cff` stay at 1.3.0.
+Wording only. Section 8's examples table gains a row: a site footer shows the level's mark, and the full tag sits in the panel the mark opens. It's a patch because it adds no token, flag or slot. `spec.json` and `CITATION.cff` stay at 1.3, and `package.json` at 1.3.0.
 
 ## 1.3 (2026-11-20)
 
