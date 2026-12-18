@@ -1,7 +1,38 @@
 [
-  {"match": "carries", "where": "SPEC.md", "reason": "published spec prose; a reword is an editorial revision of SPEC.md with its own changelog entry, not part of adopting the kit", "reviewBy": "2027-03-01"},
-  {"match": "sits", "where": "SPEC.md", "reason": "published spec prose; a reword is an editorial revision of SPEC.md with its own changelog entry, not part of adopting the kit", "reviewBy": "2027-03-01"},
-  {"match": "DOOR", "where": "SPEC.md", "reason": "DOOR is the scheme's own slot name (SPEC.md section 5), a defined term; a published token never changes meaning", "reviewBy": "2027-03-01"},
-  {"match": "carries", "where": "CHANGELOG.md", "reason": "released changelog entries record what each version said; they are history and don't get reworded", "reviewBy": "2027-03-01"},
-  {"match": "sits", "where": "CHANGELOG.md", "reason": "released changelog entries record what each version said; they are history and don't get reworded", "reviewBy": "2027-03-01"}
+  {
+    "match": "carries",
+    "where": "SPEC.md",
+    "reason": "published spec prose; a reword is an editorial revision of SPEC.md with its own changelog entry, not part of adopting the kit",
+    "reviewBy": "2027-03-01"
+  },
+  {
+    "match": "sits",
+    "where": "SPEC.md",
+    "reason": "published spec prose; a reword is an editorial revision of SPEC.md with its own changelog entry, not part of adopting the kit",
+    "reviewBy": "2027-03-01"
+  },
+  {
+    "match": "DOOR",
+    "where": "SPEC.md",
+    "reason": "DOOR is the scheme's own slot name (SPEC.md section 5), a defined term; a published token never changes meaning",
+    "reviewBy": "2027-03-01"
+  },
+  {
+    "match": "carries",
+    "where": "CHANGELOG.md",
+    "reason": "released changelog entries record what each version said; they are history and don't get reworded",
+    "reviewBy": "2027-03-01"
+  },
+  {
+    "match": "sits",
+    "where": "CHANGELOG.md",
+    "reason": "released changelog entries record what each version said; they are history and don't get reworded",
+    "reviewBy": "2027-03-01"
+  },
+  {
+    "match": "sits",
+    "where": "docs/for-agents.md",
+    "reason": "test/delegation.test.mjs pins 'it sits where a reader of your tag can open it', the delegation wording the 3 copies must repeat; a reword needs the owner's yes on the quotation",
+    "reviewBy": "2027-03-01"
+  }
 ]
