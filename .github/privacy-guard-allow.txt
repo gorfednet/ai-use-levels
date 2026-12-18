@@ -1,7 +1,10 @@
 # Exemptions for the privacy guard. Read from the base revision, so each line takes effect once its pull request has merged.
 # The vendored verification kit and its shared documents are copied unchanged from gorfednet/.github.
-# Drift checking forbids editing them here, so a hit inside them is fixed upstream, not in this repository.
-path verification-kit/** private-repo,internal-host
+# Row 1.504 part 2 adds check-kit-drift, which holds the kit's own files. Remove these lines if part 2 doesn't land.
+# Only the directories where hits exist are listed, so a new directory in the kit gets no exemption.
+path verification-kit/bin/** private-repo
+path verification-kit/lib/** private-repo
+path verification-kit/test/** private-repo
 path docs/verification-rules.md private-repo,internal-host
 # The shared content guideline quotes the owner's wording in its own text.
 path docs/content-guidelines.md owner-quote
