@@ -16,7 +16,7 @@ AI Use Levels: a public scheme that tags what one piece of work owes to generati
 - A wrong or unconfirmed trailer on a pushed commit is corrected by a note on its pull request or by a later commit. Nobody rewrites a pushed commit, and merges here are merge commits. Corrected so far: 181695c, 698fdc0 and a81bc6d (pull request 26) each carry `AI-Use: L3 made undo (Claude Sonnet 5.5)`, which the owner didn't confirm. Read those 3 as carrying no tag.
 - `models.json` only gains models or moves them. A removed model is a finding, because old tags stop sorting.
 - Copy follows `docs/content-guidelines.md`: plain language, digits for numbers, Canadian Press spelling, no AI tells. SPEC.md counts are digits and -ize spellings.
-- Open work goes in the pull request or an issue; this repository has no `docs/backlog.json`.
+- Open work goes in the pull request, an issue, or `docs/backlog.md`, whose entries each link their issue. This repository has no `docs/backlog.json`.
 - No secrets in the repository. Feature work goes through a branch and pull request, not a direct push to `main`.
 
 ## Where the rules live
