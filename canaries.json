@@ -1,0 +1,45 @@
+{
+  "$comment": "Each canary breaks one guard on purpose and asserts the named command goes red. Run: node verification-kit/bin/mutation-canary.mjs --file canaries.json",
+  "canaries": [
+    {
+      "id": "voice-check-can-fail",
+      "guards": "npm run check:voice goes red when copy in a checked file uses a banned phrase.",
+      "command": "npm run check:voice",
+      "file": "README.md",
+      "find": "Each push updates the same comment.",
+      "replace": "Each push updates the same comment, and it delivers value."
+    },
+    {
+      "id": "test-floor-can-fail",
+      "guards": "The executed-test floor in scripts/assert-node-tests.mjs fails a run that executed fewer tests than the floor.",
+      "command": "node --test test/assert-node-tests.test.mjs",
+      "file": "scripts/assert-node-tests.mjs",
+      "find": "if (executed < min) return { ok: false",
+      "replace": "if (false) return { ok: false"
+    },
+    {
+      "id": "trailer-check-can-fail",
+      "guards": "check-trailers fails a standing line with no AI-Use tag beside it.",
+      "command": "node --test test/check-trailers.test.mjs",
+      "file": "scripts/check-trailers.mjs",
+      "find": "if (pointers > 0 && tags === 0)",
+      "replace": "if (false)"
+    },
+    {
+      "id": "backlog-check-can-fail",
+      "guards": "check-backlog fails an entry whose symptom is too short to act on.",
+      "command": "node verification-kit/bin/check-backlog.mjs",
+      "file": "docs/backlog.json",
+      "find": "Someone proposing the L0 and L3 marks to a standards body can't yet say whether they differ enough from U+25CB and U+25C9, or who draws the open font.",
+      "replace": "Marks."
+    },
+    {
+      "id": "kit-drift-can-fail",
+      "guards": "check-kit-drift --offline fails a kit file edited in place.",
+      "command": "node verification-kit/bin/check-kit-drift.mjs --offline",
+      "file": "verification-kit/bin/check-links.mjs",
+      "find": "#!/usr/bin/env node",
+      "replace": "#!/usr/bin/env node\n// edited in place"
+    }
+  ]
+}
