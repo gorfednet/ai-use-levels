@@ -1,6 +1,6 @@
 # Backlog
 
-Open work for this repository, one typed entry each: symptom, evidence, status, assignee. Each entry links its GitHub issue, and the issue is where discussion happens. When an issue changes, update its entry in the same turn. Finished entries leave the file.
+Open work for this repository, one typed entry each: symptom, evidence, status, assignee. Each entry links its GitHub issue, and the issue is where discussion happens. When an issue changes, update its entry in the same turn. Finished entries leave the file. `docs/backlog.json` holds a short checked entry for each one (the kit's `check-backlog` reads it); keep the 2 in step. Its status words are the kit's: B1 and B2 are `suspected` there because nothing is confirmed, and B2's assignee is `human` there because the kit has no `none`.
 
 ## B1: marks: questions still open after 1.3
 

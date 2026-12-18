@@ -32,9 +32,19 @@ jobs:
         if: ${{ !cancelled() }}
       # Verification kit: drift, backlog, rule citations, tracked artifacts, then the voice lint
       # on the published prose. Rule 3: each step runs even when an earlier one failed.
-      - name: Verification kit checks
+      # Offline: the online form fails on what no pull request can change (rule 5).
+      - name: Kit drift (offline)
         if: ${{ !cancelled() }}
-        run: npm run check:kit
+        run: node verification-kit/bin/check-kit-drift.mjs --offline
+      - name: Backlog
+        if: ${{ !cancelled() }}
+        run: node verification-kit/bin/check-backlog.mjs
+      - name: Rule citations
+        if: ${{ !cancelled() }}
+        run: node verification-kit/bin/check-rule-citations.mjs
+      - name: Tracked artifacts
+        if: ${{ !cancelled() }}
+        run: node verification-kit/bin/check-tracked-artifacts.mjs
       - name: Voice lint on published prose
         if: ${{ !cancelled() }}
         run: npm run check:voice

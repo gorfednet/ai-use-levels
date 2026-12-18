@@ -17,6 +17,7 @@ AI Use Levels: a public scheme that tags what one piece of work owes to generati
 - `models.json` only gains models or moves them. A removed model is a finding, because old tags stop sorting.
 - Copy follows `docs/content-guidelines.md`: plain language, digits for numbers, Canadian Press spelling, no AI tells. SPEC.md counts are digits and -ize spellings.
 - Open work goes in the pull request, an issue, or `docs/backlog.md`, whose entries each link their issue. `docs/backlog.json` is the checked list (`check-backlog`) and holds one short entry per `docs/backlog.md` entry; keep the 2 in step. `verification-kit/` is vendored: any edit inside it is a finding (`check-kit-drift`), and the fix goes upstream in gorfednet/.github.
+- A new entry in `voice-allow.json` is a finding unless its reason names a file that must keep the wording. `check:voice` reads the published prose only: `spec.json` (machine data), `docs/research/` (dated working notes), `docs/content-guidelines.md` and `docs/verification-rules.md` (shared copies) are left out on purpose.
 - No secrets in the repository. Feature work goes through a branch and pull request, not a direct push to `main`.
 
 ## Where the rules live
