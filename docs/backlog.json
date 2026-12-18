@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "marks-open-questions",
+      "title": "Marks: questions still open after 1.3 (backlog B1)",
+      "status": "suspected",
+      "assignee": "human",
+      "userSymptom": "Someone proposing the L0 and L3 marks to a standards body can't yet say whether they differ enough from U+25CB and U+25C9, or who draws the open font.",
+      "evidence": "docs/backlog.md B1; https://github.com/gorfednet/ai-use-levels/issues/9; marksStatus in spec.json",
+      "reviewBy": "2027-03-01",
+      "created": "2026-12-18"
+    },
+    {
+      "id": "scope-and-history-for-1-4",
+      "title": "Candidates for 1.4: evidence, scope and history for tags (backlog B2)",
+      "status": "suspected",
+      "assignee": "human",
+      "userSymptom": "A page whose tag changes over time can't show what a tag covers or what its earlier tags were, so readers can't tell which work a tag rates.",
+      "evidence": "docs/backlog.md B2; https://github.com/gorfednet/ai-use-levels/issues/24; SPEC.md section 10 rule 6 asks for 3 real uses first",
+      "reviewBy": "2027-03-01",
+      "created": "2026-12-18"
+    }
+  ]
+}

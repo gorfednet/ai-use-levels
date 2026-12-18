@@ -52,7 +52,7 @@ node ai-use-levels/scripts/ai-use.mjs add --level L2 --hand made --door undo --t
 - `ai-use check <base>..<head>` checks the form of every tag in a range. A missing tag passes.
 - Run `sh ai-use-levels/hooks/install.sh` inside your repository once. After that, set `AI_USE_LEVEL`, `AI_USE_HAND`, `AI_USE_DOOR`, `AI_USE_TOOL` (and `AI_USE_UNREAD=1`) and each commit gets its line. With `AI_USE_LEVEL` unset, the hook does nothing. It tags a message given with `-m` or `-F`, and an amended commit (`--amend`, `-c`, `-C`). It skips everything else: an editor or template message, a merge or squash message, a merge, squash, cherry-pick, rebase or revert that git marks as in progress, and the message git drafts for a revert (it says `This reverts commit`). Closing an untouched editor still aborts the commit.
   - The hook can't tell whose work a commit holds. A commit after `git cherry-pick --no-commit` is tagged like any other, because git marks nothing then. So is an amend of someone else's commit. When the variables are set, the tag is yours, and you own it.
-- To check pull requests in CI, add this step after a checkout with `fetch-depth: 0`. It sets up Node 22 for the rest of the job, so put it after your own tests if they run on another Node:
+- To check pull requests in CI, add this step after a checkout with `fetch-depth: 0`. It sets up Node 22 for later steps, so put it after your own tests if they run on another Node:
 
 ```yaml
 - uses: gorfednet/ai-use-levels@d3aff2696477d12dd765a5a7f62bc9159e1a4bcf # v1.3.1
@@ -62,7 +62,7 @@ Pin the commit, as above. It fails a pull request whose commits carry a malforme
 
 ### A summary comment on each pull request
 
-One comment per pull request counts its commits' tags by Level. It flags each commit that is `unread` or at the highest Level for a closer read. It only comments. It never fails a pull request, with no tags, a tag it can't read, or a token that can't comment (a pull request from a fork). Each push updates the same comment.
+One comment per pull request counts its commits' tags by Level. It flags each commit that is `unread` or at the highest Level for a closer read. It only comments and never fails a pull request, with no tags, a tag it can't read, or a token that can't comment (a pull request from a fork). Each push updates the same comment.
 
 ```markdown
 ### AI Use tags on this pull request

@@ -36,7 +36,7 @@ Michael Duncan McArthur, 30 November 2026. The quote is his wording, typed and c
 - It covers the AI Use tag on pages of heuristics.4thcltr.com.
 - It covers no other site and no other repository, and it changes nothing in the commit trailer delegation above.
 - An agent that writes or edits a heuristics page sets its tag under the AI Use Levels specification, rating the work by the tests in SPEC.md sections 3 to 5. The SPEC.md section 3 rules for a tag written under a delegation apply.
-- The page carries the pointer beside its tag, with the date this delegation starts:
+- The page shows the pointer beside its tag, with the date this delegation starts:
 
 ```
 <meta name="AI-Use-Standing" content="https://github.com/gorfednet/ai-use-levels/blob/main/docs/delegation.md 2026-11-30">

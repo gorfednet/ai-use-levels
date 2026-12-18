@@ -10,7 +10,9 @@
   },
   "scripts": {
     "test": "node --test 'test/*.test.mjs'",
-    "test:floor": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml 'test/*.test.mjs' && node scripts/assert-node-tests.mjs --report junit.xml --min 308 --label ai-use-levels/node-tests"
+    "test:floor": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml 'test/*.test.mjs' && node scripts/assert-node-tests.mjs --report junit.xml --min 308 --label ai-use-levels/node-tests",
+    "check:voice": "node verification-kit/bin/check-voice.mjs README.md CONTRIBUTING.md SPEC.md CHANGELOG.md docs/for-agents.md docs/delegation.md docs/agent-snippets.md docs/backlog.md --term Door --allow voice-allow.json",
+    "check:kit": "node verification-kit/bin/check-kit-drift.mjs && node verification-kit/bin/check-backlog.mjs && node verification-kit/bin/check-rule-citations.mjs && node verification-kit/bin/check-tracked-artifacts.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0"
