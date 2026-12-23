@@ -67,16 +67,24 @@ function main(argv) {
   try {
     for (const [i, name] of files.entries()) {
       const file = resolve(args.dir, name)
+      // Named before it starts, so a job stopped from outside still shows which file it was in.
+      console.log(`# ${name}`)
       const { xml, problem } = runFile(file, join(out, `${i}.xml`), timeout)
-      if (problem) problems.push(`${name}: ${problem}`)
-      else reports.push(xml)
+      if (problem) {
+        problems.push(name)
+        console.error(`✗ ${name}: ${problem}`)
+      } else reports.push(xml)
     }
   } finally {
     rmSync(out, { recursive: true, force: true })
   }
   const result = judge({ xml: reports.join('\n'), min, label: args.label })
-  for (const p of problems) console.error(`✗ ${p}`)
-  if (result.ok && problems.length === 0) {
+  // The counts leave out a bad file, so the last line says so instead of "0 failed".
+  if (problems.length > 0) {
+    console.error(`✗ ${args.label}: ${problems.length} of ${files.length} files failed: ${problems.join(', ')}`)
+    return 1
+  }
+  if (result.ok) {
     console.log(`✓ ${result.message}, ${files.length} files`)
     return 0
   }

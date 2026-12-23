@@ -27,20 +27,29 @@ test('fails one below the floor, and without a floor', () => {
   assert.equal(run({ 'x.test.mjs': passing }).status, 1)
 })
 
+// Writes a report with no end to the path the runner gave this file, then exits 0.
+const unfinished = `import { writeFileSync } from 'node:fs'
+const flag = '--test-reporter-destination='
+const report = process.execArgv.filter((a) => a.startsWith(flag)).at(-1).slice(flag.length)
+process.on('exit', () => writeFileSync(report, '<testsuites><testcase name="c"/>'))
+`
+
 // Each bad file sits beside a good one that meets the floor alone, so only the bad file turns it red.
 const bad = {
-  'a load-time throw before any test': `throw new Error('load')\n`,
-  'a load-time throw after the first test': `${passing}throw new Error('load')\n`,
-  'a failing test': `${head}test('c', () => { throw new Error('no') })\n`,
-  'an exit 0 partway through': `${head}test('c', () => process.exit(0))\n`,
-  'a file with no test': 'export {}\n',
-  'a file of skipped tests only': `${head}test.skip('c', () => {})\n`,
+  'a load-time throw before any test': [`throw new Error('load')\n`, /node exited/],
+  'a load-time throw after the first test': [`${passing}throw new Error('load')\n`, /node exited/],
+  'a failing test': [`${head}test('c', () => { throw new Error('no') })\n`, /node exited/],
+  'an exit 0 partway through': [`${head}test('c', () => process.exit(0))\n`, /report|ran no test/],
+  'an unfinished report': [unfinished, /the report is unfinished/],
+  'a file with no test': ['export {}\n', /no report was written|ran no test/],
+  'a file of skipped tests only': [`${head}test.skip('c', () => {})\n`, /ran no test/],
 }
-for (const [what, body] of Object.entries(bad)) {
+for (const [what, [body, why]] of Object.entries(bad)) {
   test(`${what} is red`, () => {
     const r = run({ 'good.test.mjs': passing, 'bad.test.mjs': body }, '--min', '2')
     assert.equal(r.status, 1, r.stdout + r.stderr)
-    assert.match(r.stderr, /bad\.test\.mjs/)
+    assert.match(r.stderr, new RegExp(`bad\\.test\\.mjs: .*(?:${why.source})`))
+    assert.match(r.stderr, /1 of 2 files failed/)
   })
 }
 
