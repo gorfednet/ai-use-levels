@@ -12,7 +12,7 @@
     {
       "id": "test-floor-can-fail",
       "guards": "The executed-test floor in scripts/assert-node-tests.mjs fails a run that executed fewer tests than the floor.",
-      "command": "node --test test/assert-node-tests.test.mjs",
+      "command": "node test/assert-node-tests.test.mjs",
       "file": "scripts/assert-node-tests.mjs",
       "find": "if (executed < min) return { ok: false",
       "replace": "if (false) return { ok: false"
@@ -20,7 +20,7 @@
     {
       "id": "trailer-check-can-fail",
       "guards": "check-trailers fails a standing line with no AI-Use tag beside it.",
-      "command": "node --test test/check-trailers.test.mjs",
+      "command": "node test/check-trailers.test.mjs",
       "file": "scripts/check-trailers.mjs",
       "find": "if (pointers > 0 && tags === 0)",
       "replace": "if (false)"
