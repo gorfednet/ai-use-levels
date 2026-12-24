@@ -45,6 +45,12 @@ test('listed models come first in list order, then unversioned names, then other
   assert.deepEqual(orderTools([...mixed].reverse(), models), orderTools(mixed, models), 'the input order does not matter');
 });
 
+test('a version ending in .0 and the same version without it are one model', () => {
+  assert.deepEqual(orderTools(['Cursor', 'Claude Sonnet 5.6', 'Claude Opus 5'], models), ['Claude Opus 5', 'Claude Sonnet 5.6', 'Cursor']);
+  assert.equal(classify('Opus 5', models).rank, classify('Claude Opus 5.0', models).rank);
+  assert.equal(classify('Claude Sonnet 5', models).group, 2, 'no 5.0 Sonnet is listed, so 5 matches no other Sonnet');
+});
+
 test('the last 2 groups are alphabetical, and a reach parenthetical stays with its tool', () => {
   assert.deepEqual(
     orderTools(['Sonnet', 'cursor', 'Copilot (IDE)', 'Claude', 'GPT-5 (API)', 'Claude Opus 5.5 (agent)'], models),
