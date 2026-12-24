@@ -12,7 +12,7 @@
  *
  * On Node 22 a failed `after` hook in a `describe` leaves exit code 0, no failed test and nothing in the
  * junit report (row 1.695). The TAP report has a `not ok` line for it, so each file writes that one too.
- * A hook that never settles at the top of a file is in no report: see after-hooks-ended.mjs.
+ * A hook that never settles at the top of a file is in no report: see after-hooks-ended.mjs, and the gap it names.
  *
  * Usage: node scripts/run-node-tests.mjs --min <n> [--dir <dir>] [--label <text>] [--timeout-ms <n>]
  */
@@ -27,9 +27,9 @@ const FILE_TIMEOUT_MS = 120_000
 const HOOKS_ENDED = new URL('./after-hooks-ended.mjs', import.meta.url).href
 
 function runFile(file, report, timeout) {
-  // Set inside another node:test run, where it would turn the file's report into something else.
   const [tap, hooks] = [`${report}.tap`, `${report}.hooks`]
   const env = { ...process.env, AFTER_HOOKS_ENDED: hooks }
+  // Set inside another node:test run, where it would turn the file's report into something else.
   delete env.NODE_TEST_CONTEXT
   const args = [
     '--import', HOOKS_ENDED,
@@ -48,9 +48,9 @@ function runFile(file, report, timeout) {
   if (executed + failed === 0) return { problem: 'ran no test' }
   let lines
   try { lines = readFileSync(tap, 'utf8') } catch { return { problem: 'no TAP report was written' } }
-  // Only a result starts a line this way. TAP puts `#` before a name or a diagnostic, escapes a line break in a name, and
-  // leaves out what a test prints. An error's detail can hold such a line, but only under a real one.
-  if (/^ *not ok \d/m.test(lines)) return { problem: 'a test, a hook or a describe is `not ok`' }
+  // Only a result starts a line this way. TAP puts `#` before a name or a diagnostic, escapes \n in a name (not U+2028, which
+  // the m flag would take for a line break), and leaves out what a test prints. An error's detail can hold such a line, but only under a real one.
+  if (/(?:^|\n) *not ok \d/.test(lines)) return { problem: 'a test, a hook or a describe is `not ok`' }
   if (!existsSync(hooks)) return { problem: 'a top-level after hook never ended' }
   return { xml }
 }

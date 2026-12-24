@@ -40,7 +40,8 @@ const boom = "throw new Error('planted')"
 const held = 'new Promise(() => { setTimeout(() => {}, 300) })'
 const inDescribe = (body) => `describe('d', () => {\n${body}\n})\n`
 const withAfter = (hook) => `after(${hook})\ntest('one', () => {})\n`
-const notOk = /a test, a hook or a describe is `not ok`/
+// Node 24 exits 1 for a hook that fails in a describe, so there the exit code catches it.
+const notOk = /a test, a hook or a describe is `not ok`|node exited 1/
 // In a describe Node 22 reports the hook that never settles; Node 24 waits on it, so there the limit ends it.
 const notOkOrLimit = /a test, a hook or a describe is `not ok`|still running/
 // Forks a child that ends its own hooks, then never ends its own.
@@ -89,10 +90,11 @@ test('near-miss: hooks that end, and "not ok" in what a test prints, its name or
 for (const hook of [before, beforeEach, afterEach, after]) hook(async () => { console.log("${line}") })
 test("${line}", (t) => { t.diagnostic("${line}"); console.log("${line}"); console.error("${line}") })
 describe("${line}", () => { after(() => {}); test("    ${line}", () => {}) })
+test("d\u2028not ok 1", () => {})
 `
-  const r = run({ 'x.test.mjs': noisy }, '--min', '2')
+  const r = run({ 'x.test.mjs': noisy }, '--min', '3')
   assert.equal(r.status, 0, r.stdout + r.stderr)
-  assert.match(r.stdout, /2 executed, 0 skipped, 0 failed/)
+  assert.match(r.stdout, /3 executed, 0 skipped, 0 failed/)
 })
 
 test('a file that hangs is killed and named', () => {
