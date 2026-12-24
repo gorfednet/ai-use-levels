@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fails when a `node --test` run did not execute the tests it claims to run.
+ * Fails when a `node:test` run did not execute the tests it claims to run.
  *
  * A fully skipped or empty suite exits 0, so an exit code proves nothing. This reads the junit
  * report and asserts an executed floor (verification floor, rule 1). It stands in for the kit's
