@@ -10,7 +10,7 @@
   },
   "scripts": {
     "test": "npm run test:floor",
-    "test:floor": "node scripts/run-node-tests.mjs --min 319 --label ai-use-levels/node-tests",
+    "test:floor": "node scripts/run-node-tests.mjs --min 329 --label ai-use-levels/node-tests",
     "check:voice": "node verification-kit/bin/check-voice.mjs README.md CONTRIBUTING.md SPEC.md CHANGELOG.md docs/for-agents.md docs/delegation.md docs/agent-snippets.md docs/backlog.md examples/examples.json site/index.html .github/ISSUE_TEMPLATE/token-proposal.md --term Door --term DOOR --allow voice-allow.json",
     "check:kit": "node verification-kit/bin/check-kit-drift.mjs --offline; r=$?; node verification-kit/bin/check-backlog.mjs || r=1; node verification-kit/bin/check-rule-citations.mjs || r=1; node verification-kit/bin/check-tracked-artifacts.mjs || r=1; exit $r"
   },

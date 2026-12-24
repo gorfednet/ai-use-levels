@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - run: npm ci
       # Runs the files of `npm test`, each as `node <file>` (no `--test`: Node 22 can hang reading its
-      # report pipe, row 1.646e), then fails if fewer tests executed than the floor (330 executed
+      # report pipe, row 1.646e), then fails if fewer tests executed than the floor (340 executed
       # on 23 December 2026).
       - run: npm run test:floor
         if: ${{ !cancelled() }}
