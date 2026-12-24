@@ -7,24 +7,33 @@
  * file. Not `--test-isolation=none`: it exits 0 on some load-time throws.
  *
  * Fails closed: no test file, a file that exits non-zero or runs past the limit, a missing or
- * unfinished report, a file that ran no test, a failed test, or a total below the floor.
+ * unfinished report, a file that ran no test, a failed test, a hook or a `describe` that failed outside
+ * any test, a top-level `after` hook that never settled, or a total below the floor.
+ *
+ * On Node 22 a failed `after` hook in a `describe` leaves exit code 0, no failed test and nothing in the
+ * junit report (row 1.695). The TAP report has a `not ok` line for it, so each file writes that one too.
+ * A hook that never settles at the top of a file is in no report: see after-hooks-ended.mjs.
  *
  * Usage: node scripts/run-node-tests.mjs --min <n> [--dir <dir>] [--label <text>] [--timeout-ms <n>]
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { judge, tally } from './assert-node-tests.mjs'
 
 // The slowest file takes seconds, and the CI job's own limit is 10 minutes.
 const FILE_TIMEOUT_MS = 120_000
+const HOOKS_ENDED = new URL('./after-hooks-ended.mjs', import.meta.url).href
 
 function runFile(file, report, timeout) {
   // Set inside another node:test run, where it would turn the file's report into something else.
-  const env = { ...process.env }
+  const [tap, hooks] = [`${report}.tap`, `${report}.hooks`]
+  const env = { ...process.env, AFTER_HOOKS_ENDED: hooks }
   delete env.NODE_TEST_CONTEXT
   const args = [
+    '--import', HOOKS_ENDED,
+    '--test-reporter=tap', `--test-reporter-destination=${tap}`,
     '--test-reporter=spec', '--test-reporter-destination=stdout',
     '--test-reporter=junit', `--test-reporter-destination=${report}`,
     file,
@@ -37,6 +46,12 @@ function runFile(file, report, timeout) {
   if (!xml.trimEnd().endsWith('</testsuites>')) return { problem: 'the report is unfinished, so it quit partway' }
   const { executed, failed } = tally(xml)
   if (executed + failed === 0) return { problem: 'ran no test' }
+  let lines
+  try { lines = readFileSync(tap, 'utf8') } catch { return { problem: 'no TAP report was written' } }
+  // Only a result starts a line this way. TAP puts `#` before a name or a diagnostic, escapes a line break in a name, and
+  // leaves out what a test prints. An error's detail can hold such a line, but only under a real one.
+  if (/^ *not ok \d/m.test(lines)) return { problem: 'a test, a hook or a describe is `not ok`' }
+  if (!existsSync(hooks)) return { problem: 'a top-level after hook never ended' }
   return { xml }
 }
 
