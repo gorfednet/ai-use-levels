@@ -46,6 +46,9 @@ jobs:
       - name: Tracked artifacts
         if: ${{ !cancelled() }}
         run: node verification-kit/bin/check-tracked-artifacts.mjs
+      - name: Third-party actions are pinned
+        if: ${{ !cancelled() }}
+        run: node verification-kit/bin/check-actions-pinned.mjs
       - name: Voice lint on published prose
         if: ${{ !cancelled() }}
         run: npm run check:voice
